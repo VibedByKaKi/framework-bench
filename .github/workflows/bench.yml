@@ -192,8 +192,55 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "dist-native-${{ matrix.target }}", path: dist }
 
+  perry:
+    name: perry-${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux
+            cmd: perry src/main.ts -o guess --target linux
+            size: guess
+          - target: android
+            cmd: perry src/main.ts -o guess --target android
+            size: "**/*.apk"
+          - target: web
+            cmd: perry src/main.ts -o guess --target web
+            size: guess.html
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential clang libgtk-4-dev libshumate-dev libgstreamer1.0-dev
+      - uses: actions/setup-java@v4
+        if: matrix.target == 'android'
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target == 'android' && 'aarch64-linux-android' || '' }}
+      - name: Use Maven Central mirror
+        if: matrix.target == 'android'
+        run: scripts/gradle-mirror.sh
+      - name: Install Perry
+        run: |
+          npm install -g @perryts/perry
+          perry doctor || true
+          if [ "${{ matrix.target }}" = android ]; then perry target add android || true; fi
+          perry target add --ui || true
+      - name: Build and measure
+        env: { CMD: "${{ matrix.cmd }}" }
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          $MEASURE --framework perry --target ${{ matrix.target }} --cwd apps/perry --size "${{ matrix.size }}" -- bash -c "$CMD"
+      - uses: actions/upload-artifact@v4
+        with: { name: "result-perry-${{ matrix.target }}", path: results }
+      - uses: actions/upload-artifact@v4
+        with: { name: "dist-perry-${{ matrix.target }}", path: dist }
+
   report:
-    needs: [flutter, tauri, compose, native]
+    needs: [flutter, tauri, compose, native, perry]
     if: always()
     runs-on: ubuntu-24.04
     steps:
