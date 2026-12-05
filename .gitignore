@@ -1,0 +1,13 @@
+results/
+build/
+.gradle/
+*.class
+apps/flutter/*
+!apps/flutter/lib_src
+apps/tauri/node_modules
+apps/tauri/src-tauri/target
+apps/tauri/src-tauri/icons
+apps/tauri/src-tauri/gen
+apps/tauri/dist
+apps/native-web/dist
+apps/native-linux/guess

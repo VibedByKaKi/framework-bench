@@ -1,0 +1,181 @@
+name: bench
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["README.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  MEASURE: python3 ${{ github.workspace }}/scripts/measure.py --out ${{ github.workspace }}/results
+
+jobs:
+  flutter:
+    name: flutter-${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux
+            cmd: flutter build linux --release
+            size: build/linux/x64/release/bundle
+          - target: android
+            cmd: flutter build apk --release --target-platform android-arm64
+            size: build/app/outputs/flutter-apk/app-release.apk
+          - target: web
+            cmd: flutter build web --release
+            size: build/web
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux build dependencies
+        if: matrix.target == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - name: Scaffold platform folders
+        working-directory: apps/flutter
+        run: |
+          flutter create --platforms=linux,android,web --project-name guess --org dev.kaki .
+          cp lib_src/main.dart lib/main.dart
+          flutter pub get
+      - name: Build and measure
+        env: { CMD: "${{ matrix.cmd }}" }
+        run: $MEASURE --framework flutter --target ${{ matrix.target }} --cwd apps/flutter --size "${{ matrix.size }}" -- bash -c "$CMD"
+      - uses: actions/upload-artifact@v4
+        with: { name: "result-flutter-${{ matrix.target }}", path: results }
+
+  tauri:
+    name: tauri-${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux
+            cmd: tauri build --no-bundle
+            size: src-tauri/target/release/guess
+          - target: android
+            cmd: tauri android build --apk --target aarch64
+            size: "src-tauri/gen/android/app/build/outputs/apk/**/*release*.apk"
+          - target: web
+            cmd: rm -rf dist && mkdir dist && cp -r ui/* dist/
+            size: dist
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux build dependencies
+        if: matrix.target == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libssl-dev libgtk-3-dev build-essential
+      - uses: actions/setup-java@v4
+        if: matrix.target == 'android'
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target == 'android' && 'aarch64-linux-android' || '' }}
+      - name: Scaffold icons and Android project
+        working-directory: apps/tauri
+        run: |
+          npm install -g @tauri-apps/cli@2
+          tauri icon icon.png
+          if [ "${{ matrix.target }}" = android ]; then
+            export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+            tauri android init
+          fi
+      - name: Build and measure
+        env: { CMD: "${{ matrix.cmd }}" }
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          $MEASURE --framework tauri --target ${{ matrix.target }} --cwd apps/tauri --size "${{ matrix.size }}" -- bash -c "$CMD"
+      - uses: actions/upload-artifact@v4
+        with: { name: "result-tauri-${{ matrix.target }}", path: results }
+
+  compose:
+    name: compose-${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux
+            cmd: gradle --no-daemon :composeApp:createDistributable
+            size: composeApp/build/compose/binaries/main/app/guess
+          - target: android
+            cmd: gradle --no-daemon :composeApp:assembleRelease
+            size: "composeApp/build/outputs/apk/release/*.apk"
+          - target: web
+            cmd: gradle --no-daemon :composeApp:wasmJsBrowserDistribution
+            size: composeApp/build/dist/wasmJs/productionExecutable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1", cache-disabled: true }
+      - name: Build and measure
+        env: { CMD: "${{ matrix.cmd }}" }
+        run: $MEASURE --framework compose --target ${{ matrix.target }} --cwd apps/compose --size "${{ matrix.size }}" -- bash -c "$CMD"
+      - uses: actions/upload-artifact@v4
+        with: { name: "result-compose-${{ matrix.target }}", path: results }
+
+  native:
+    name: native-${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux
+            dir: native-linux
+            cmd: gcc -O2 main.c -o guess $(pkg-config --cflags --libs gtk4) && strip guess
+            size: guess
+          - target: android
+            dir: native-android
+            cmd: gradle --no-daemon :app:assembleRelease
+            size: "app/build/outputs/apk/release/*.apk"
+          - target: web
+            dir: native-web
+            cmd: rm -rf dist && mkdir dist && cp index.html dist/
+            size: dist
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux build dependencies
+        if: matrix.target == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev pkg-config build-essential
+      - uses: actions/setup-java@v4
+        if: matrix.target == 'android'
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        if: matrix.target == 'android'
+        with: { gradle-version: "8.11.1", cache-disabled: true }
+      - name: Build and measure
+        env: { CMD: "${{ matrix.cmd }}" }
+        run: $MEASURE --native --framework native --target ${{ matrix.target }} --cwd apps/${{ matrix.dir }} --size "${{ matrix.size }}" -- bash -c "$CMD"
+      - uses: actions/upload-artifact@v4
+        with: { name: "result-native-${{ matrix.target }}", path: results }
+
+  report:
+    needs: [flutter, tauri, compose, native]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "result-*", merge-multiple: true, path: results }
+      - name: Rank results and update README
+        run: python3 scripts/report.py results README.md
+      - name: Commit README
+        run: |
+          if git diff --quiet README.md; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "Update benchmark results [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main

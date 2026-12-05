@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guess the number</title>
+<style>
+body{font-family:sans-serif;max-width:360px;margin:2rem auto;padding:0 1rem;text-align:center}
+input,button{font-size:1.1rem;padding:.5rem;margin:.25rem}
+</style>
+</head>
+<body>
+<h1>Guess the number</h1>
+<p>I picked a number between 1 and 100.</p>
+<input id="g" type="number" min="1" max="100">
+<button id="go">Guess</button>
+<p id="msg"></p>
+<p id="tries"></p>
+<button id="new">New game</button>
+<script>
+let target, count;
+const input = document.getElementById("g"), msgEl = document.getElementById("msg"), countEl = document.getElementById("tries");
+function start() {
+  target = 1 + Math.floor(Math.random() * 100);
+  count = 0;
+  msgEl.textContent = "";
+  countEl.textContent = "Attempts: 0";
+  input.value = "";
+}
+document.getElementById("go").onclick = () => {
+  const v = parseInt(input.value, 10);
+  if (isNaN(v)) { msgEl.textContent = "Enter a number."; return; }
+  count++;
+  countEl.textContent = "Attempts: " + count;
+  msgEl.textContent = v === target ? "Correct! It was " + target + "." : v < target ? "Higher" : "Lower";
+};
+document.getElementById("new").onclick = start;
+start();
+</script>
+</body>
+</html>

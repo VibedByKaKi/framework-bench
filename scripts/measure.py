@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Run a build command, time it, measure its output, write a JSON result."""
+import argparse, glob, gzip, json, os, subprocess, sys, time
+
+p = argparse.ArgumentParser()
+p.add_argument("--framework", required=True)
+p.add_argument("--target", required=True)
+p.add_argument("--cwd", required=True)
+p.add_argument("--size", required=True, help="output file, dir or glob, relative to --cwd")
+p.add_argument("--out", required=True)
+p.add_argument("--native", action="store_true")
+p.add_argument("cmd", nargs=argparse.REMAINDER)
+a = p.parse_args()
+cmd = a.cmd[1:] if a.cmd and a.cmd[0] == "--" else a.cmd
+
+t0 = time.monotonic()
+rc = subprocess.call(cmd, cwd=a.cwd)
+elapsed = time.monotonic() - t0
+if rc != 0:
+    sys.exit(rc)
+
+matches = glob.glob(os.path.join(a.cwd, a.size), recursive=True)
+if not matches:
+    sys.exit(f"no output matches {a.size}")
+path = matches[0]
+
+def files(root):
+    if os.path.isfile(root):
+        yield root
+        return
+    for d, _, fs in os.walk(root):
+        for f in fs:
+            fp = os.path.join(d, f)
+            if os.path.isfile(fp) and not os.path.islink(fp):
+                yield fp
+
+size = sum(os.path.getsize(f) for f in files(path))
+gz = 0
+for f in files(path):
+    with open(f, "rb") as fh:
+        gz += len(gzip.compress(fh.read(), 9))
+
+os.makedirs(a.out, exist_ok=True)
+res = {
+    "framework": a.framework,
+    "target": a.target,
+    "native": a.native,
+    "build_seconds": round(elapsed, 2),
+    "size_bytes": size,
+    "size_gzip_bytes": gz,
+    "output": os.path.relpath(path, a.cwd),
+}
+with open(os.path.join(a.out, f"{a.framework}-{a.target}.json"), "w") as fh:
+    json.dump(res, fh, indent=2)
+print(json.dumps(res, indent=2))
