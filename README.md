@@ -7,9 +7,20 @@ Builds the same GUI app, a "guess the random number" game, with each cross-platf
 | Build | Desktop (Linux) | Android (arm64) | Web |
 |---|---|---|---|
 | Flutter | `flutter build linux` | `flutter build apk` | `flutter build web` |
+| Flock (community Flutter fork) | same commands, Flock SDK | same | same |
 | Tauri 2 | `tauri build --no-bundle` | `tauri android build` | copy of the web frontend (Tauri has no web target) |
 | Compose Multiplatform | `createDistributable` | `assembleRelease` | Kotlin/Wasm distribution |
+| Perry (TypeScript to native) | `perry --target linux` | `perry --target android` plus Perry's Gradle template | `perry --target web` |
+| Dioxus | `dx build --platform linux` | `dx bundle --platform android` | `dx build --platform web` |
+| Fyne | `go build` | `fyne package -os android/arm64` | `fyne package -os wasm` |
+| Flet | `flet build linux` | `flet build apk` | `flet build web` |
+| Slint | `cargo build` | `cargo apk build` | `cargo build` for wasm32 plus `wasm-bindgen` |
+| Avalonia | `dotnet publish` (self-contained) | `dotnet publish` (android) | `dotnet publish` (browser) |
 | Native baseline | GTK 4 in C | Kotlin with Android Views | HTML and JS, no build step |
+
+Left out: Lynx has no desktop target and Valdi has no Linux or web target, so neither covers all three platforms from one codebase.
+
+Every build is also attached to the [`latest` prerelease](../../releases/tag/latest). Each APK has its own package ID, and the Build column in the results links to the matching file.
 
 iOS, Windows and macOS are not built yet.
 
