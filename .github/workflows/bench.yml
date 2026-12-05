@@ -42,6 +42,9 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: subosito/flutter-action@v2
         with: { channel: stable }
+      - name: Use Maven Central mirror
+        if: matrix.target == 'android'
+        run: scripts/gradle-mirror.sh
       - name: Scaffold platform folders
         working-directory: apps/flutter
         run: |
@@ -83,6 +86,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target == 'android' && 'aarch64-linux-android' || '' }}
+      - name: Use Maven Central mirror
+        if: matrix.target == 'android'
+        run: scripts/gradle-mirror.sh
       - name: Scaffold icons and Android project
         working-directory: apps/tauri
         run: |
@@ -122,6 +128,8 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.11.1", cache-disabled: true }
+      - name: Use Maven Central mirror
+        run: scripts/gradle-mirror.sh
       - name: Build and measure
         env: { CMD: "${{ matrix.cmd }}" }
         run: $MEASURE --framework compose --target ${{ matrix.target }} --cwd apps/compose --size "${{ matrix.size }}" -- bash -c "$CMD"
@@ -158,6 +166,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         if: matrix.target == 'android'
         with: { gradle-version: "8.11.1", cache-disabled: true }
+      - name: Use Maven Central mirror
+        if: matrix.target == 'android'
+        run: scripts/gradle-mirror.sh
       - name: Build and measure
         env: { CMD: "${{ matrix.cmd }}" }
         run: $MEASURE --native --framework native --target ${{ matrix.target }} --cwd apps/${{ matrix.dir }} --size "${{ matrix.size }}" -- bash -c "$CMD"
