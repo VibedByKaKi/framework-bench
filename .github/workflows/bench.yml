@@ -243,6 +243,7 @@ jobs:
           perry doctor || true
           if [ "${{ matrix.target }}" = android ]; then perry target add android || true; fi
           perry target add --ui || true
+          perry target add --ext || true
       - name: Build and measure
         env: { CMD: "${{ matrix.cmd }}" }
         run: |
