@@ -15,7 +15,7 @@ for r in rows:
     r["label"] = NATIVE[r["target"]] + " (native)" if r["native"] else LABEL[r["framework"]]
     by_target[r["target"]].append(r)
 
-def mb(n): return f"{n / 1e6:.2f} MB"
+def mb(n): return f"{n / 1e6:.2f} MB" if n >= 1e6 else f"{n / 1e3:.1f} KB"
 
 def rank(items, key):
     order = sorted(items, key=lambda r: r[key])
