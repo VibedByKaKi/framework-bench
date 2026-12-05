@@ -14,15 +14,17 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  MEASURE: python3 ${{ github.workspace }}/scripts/measure.py --out ${{ github.workspace }}/results
+  MEASURE: python3 ${{ github.workspace }}/scripts/measure.py --out ${{ github.workspace }}/results --dist ${{ github.workspace }}/dist
 
 jobs:
   flutter:
-    name: flutter-${{ matrix.target }}
+    name: ${{ matrix.sdk }}-${{ matrix.target }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
+        sdk: [flutter, flock]
+        target: [linux, android, web]
         include:
           - target: linux
             cmd: flutter build linux --release
@@ -41,7 +43,14 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: subosito/flutter-action@v2
+        if: matrix.sdk == 'flutter'
         with: { channel: stable }
+      - name: Install Flock
+        if: matrix.sdk == 'flock'
+        run: |
+          git clone --depth 1 --branch stable https://github.com/join-the-flock/flock "$HOME/flock"
+          echo "$HOME/flock/bin" >> "$GITHUB_PATH"
+          "$HOME/flock/bin/flutter" --version
       - name: Use Maven Central mirror
         if: matrix.target == 'android'
         run: scripts/gradle-mirror.sh
@@ -53,9 +62,11 @@ jobs:
           flutter pub get
       - name: Build and measure
         env: { CMD: "${{ matrix.cmd }}" }
-        run: $MEASURE --framework flutter --target ${{ matrix.target }} --cwd apps/flutter --size "${{ matrix.size }}" -- bash -c "$CMD"
+        run: $MEASURE --framework ${{ matrix.sdk }} --target ${{ matrix.target }} --cwd apps/flutter --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
-        with: { name: "result-flutter-${{ matrix.target }}", path: results }
+        with: { name: "result-${{ matrix.sdk }}-${{ matrix.target }}", path: results }
+      - uses: actions/upload-artifact@v4
+        with: { name: "dist-${{ matrix.sdk }}-${{ matrix.target }}", path: dist }
 
   tauri:
     name: tauri-${{ matrix.target }}
@@ -105,6 +116,8 @@ jobs:
           $MEASURE --framework tauri --target ${{ matrix.target }} --cwd apps/tauri --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
         with: { name: "result-tauri-${{ matrix.target }}", path: results }
+      - uses: actions/upload-artifact@v4
+        with: { name: "dist-tauri-${{ matrix.target }}", path: dist }
 
   compose:
     name: compose-${{ matrix.target }}
@@ -135,6 +148,8 @@ jobs:
         run: $MEASURE --framework compose --target ${{ matrix.target }} --cwd apps/compose --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
         with: { name: "result-compose-${{ matrix.target }}", path: results }
+      - uses: actions/upload-artifact@v4
+        with: { name: "dist-compose-${{ matrix.target }}", path: dist }
 
   native:
     name: native-${{ matrix.target }}
@@ -174,6 +189,8 @@ jobs:
         run: $MEASURE --native --framework native --target ${{ matrix.target }} --cwd apps/${{ matrix.dir }} --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
         with: { name: "result-native-${{ matrix.target }}", path: results }
+      - uses: actions/upload-artifact@v4
+        with: { name: "dist-native-${{ matrix.target }}", path: dist }
 
   report:
     needs: [flutter, tauri, compose, native]
@@ -183,17 +200,34 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { pattern: "result-*", merge-multiple: true, path: results }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "dist-*", merge-multiple: true, path: dist }
       - name: Rank results and update README
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/report.py results README.md "$RUNNER_TEMP/notes.md"
+          cp README.md "$RUNNER_TEMP/README.new"
           for attempt in 1 2 3; do
             git fetch -q origin main
             git reset -q --hard origin/main
             python3 scripts/report.py results README.md
-            if git diff --quiet README.md; then exit 0; fi
+            if git diff --quiet README.md; then break; fi
             git add README.md
             git commit -qm "Update benchmark results [skip ci]"
-            git push origin HEAD:main && exit 0
+            git push origin HEAD:main && break
           done
-          exit 1
+      - name: Sign Android builds
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          keytool -genkeypair -keystore "$RUNNER_TEMP/debug.jks" -storepass android -keypass android -alias debug -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
+          for apk in dist/*.apk; do
+            [ -e "$apk" ] || continue
+            if "$BT/apksigner" verify "$apk" >/dev/null 2>&1; then continue; fi
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/debug.jks" --ks-pass pass:android --key-pass pass:android "$apk"
+          done
+      - name: Publish prerelease
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest --prerelease --title "Latest build" --notes-file "$RUNNER_TEMP/notes.md" --target "$GITHUB_SHA" dist/*

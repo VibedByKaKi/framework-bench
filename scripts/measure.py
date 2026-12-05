@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Run a build command, time it, measure its output, write a JSON result."""
-import argparse, glob, gzip, json, os, subprocess, sys, time
+import argparse, glob, gzip, json, os, shutil, subprocess, sys, time
 
 p = argparse.ArgumentParser()
 p.add_argument("--framework", required=True)
@@ -9,6 +9,7 @@ p.add_argument("--cwd", required=True)
 p.add_argument("--size", required=True, help="output file, dir or glob, relative to --cwd")
 p.add_argument("--out", required=True)
 p.add_argument("--native", action="store_true")
+p.add_argument("--dist", help="directory to copy the packaged deliverable into")
 p.add_argument("cmd", nargs=argparse.REMAINDER)
 a = p.parse_args()
 cmd = a.cmd[1:] if a.cmd and a.cmd[0] == "--" else a.cmd
@@ -53,3 +54,20 @@ res = {
 with open(os.path.join(a.out, f"{a.framework}-{a.target}.json"), "w") as fh:
     json.dump(res, fh, indent=2)
 print(json.dumps(res, indent=2))
+
+if a.dist:
+    os.makedirs(a.dist, exist_ok=True)
+    name = f"{a.framework}-{a.target}"
+    if path.endswith(".apk"):
+        shutil.copy(path, os.path.join(a.dist, name + ".apk"))
+    else:
+        base = path if os.path.isdir(path) else os.path.dirname(path)
+        only = None if os.path.isdir(path) else os.path.basename(path)
+        if only:
+            tmp = os.path.join(a.dist, "_tmp_" + name)
+            os.makedirs(tmp)
+            shutil.copy(path, tmp)
+            shutil.make_archive(os.path.join(a.dist, name), "zip", tmp)
+            shutil.rmtree(tmp)
+        else:
+            shutil.make_archive(os.path.join(a.dist, name), "zip", path)

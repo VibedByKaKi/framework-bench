@@ -4,9 +4,10 @@ import glob, json, os, sys
 from collections import defaultdict
 
 results_dir, readme = sys.argv[1], sys.argv[2]
+notes_out = sys.argv[3] if len(sys.argv) > 3 else None
 START, END = "<!-- RESULTS:START -->", "<!-- RESULTS:END -->"
 TARGETS = [("linux", "Desktop (Linux)"), ("android", "Mobile (Android arm64)"), ("web", "Web")]
-LABEL = {"flutter": "Flutter", "tauri": "Tauri 2", "compose": "Compose Multiplatform"}
+LABEL = {"flutter": "Flutter", "flock": "Flock", "tauri": "Tauri 2", "compose": "Compose Multiplatform"}
 NATIVE = {"linux": "GTK 4 (C)", "android": "Kotlin (Android Views)", "web": "HTML + JS"}
 
 rows = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(results_dir, "**", "*.json"), recursive=True))]
@@ -65,3 +66,5 @@ body = "\n".join(out) if out else "No results yet."
 text = open(readme).read()
 a, b = text.index(START), text.index(END)
 open(readme, "w").write(text[: a + len(START)] + "\n\n" + body + "\n" + text[b:])
+if notes_out:
+    open(notes_out, "w").write("Built by CI from the commit this release points to. Android APKs are re-signed with a throwaway debug key so they install. Desktop and web builds are zip files.\n\n" + body + "\n")
