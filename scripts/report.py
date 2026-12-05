@@ -48,7 +48,7 @@ for t, title in TARGETS:
         if r["native"]: vt = vs = "baseline"
         size = mb(r["size_bytes"])
         if t == "web": size += f" ({mb(r['size_gzip_bytes'])}{NBSP}gzip)"
-        out.append(f"| [{r['label']}]({asset(r)}) | {r['build_seconds']:.1f}{NBSP}s | {rt[id(r)]} | {size} | {rs[id(r)]} | {vt} | {vs} |")
+        out.append(f"| [{r['label']}]({asset(r)}) | {r['build_seconds']:.1f}{NBSP}s{'' if r.get('attempts', 1) == 1 else ' †'} | {rt[id(r)]} | {size} | {rs[id(r)]} | {vt} | {vs} |")
     out.append("")
     crt, crs = rank(cross, "build_seconds"), rank(cross, "size_bytes")
     for r in cross:
@@ -70,6 +70,8 @@ if scores:
         out.append(f"| {i} | {LABEL[k]} | {v['targets']}/{len(TARGETS)} | {v['points']} |")
     out.append("")
 
+if any(r.get("attempts", 1) > 1 for r in rows):
+    out.append("† The build failed on a network error and passed on a retry. The time is for the passing attempt, which may reuse files the failed one downloaded.\n")
 body = "\n".join(out) if out else "No results yet."
 text = open(readme).read()
 a, b = text.index(START), text.index(END)

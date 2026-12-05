@@ -9,16 +9,23 @@ p.add_argument("--cwd", required=True)
 p.add_argument("--size", required=True, help="output file, dir or glob, relative to --cwd")
 p.add_argument("--out", required=True)
 p.add_argument("--native", action="store_true")
+p.add_argument("--retries", type=int, default=2, help="extra attempts after a failed build, for transient network errors")
 p.add_argument("--dist", help="directory to copy the packaged deliverable into")
 p.add_argument("cmd", nargs=argparse.REMAINDER)
 a = p.parse_args()
 cmd = a.cmd[1:] if a.cmd and a.cmd[0] == "--" else a.cmd
 
-t0 = time.monotonic()
-rc = subprocess.call(cmd, cwd=a.cwd)
-elapsed = time.monotonic() - t0
-if rc != 0:
-    sys.exit(rc)
+attempts = 0
+while True:
+    attempts += 1
+    t0 = time.monotonic()
+    rc = subprocess.call(cmd, cwd=a.cwd)
+    elapsed = time.monotonic() - t0
+    if rc == 0:
+        break
+    if attempts > a.retries:
+        sys.exit(rc)
+    print(f"build failed with exit code {rc}, retrying (attempt {attempts + 1})", flush=True)
 
 matches = glob.glob(os.path.join(a.cwd, a.size), recursive=True)
 if not matches:
@@ -49,6 +56,7 @@ res = {
     "build_seconds": round(elapsed, 2),
     "size_bytes": size,
     "size_gzip_bytes": gz,
+    "attempts": attempts,
     "output": os.path.relpath(path, a.cwd),
 }
 with open(os.path.join(a.out, f"{a.framework}-{a.target}.json"), "w") as fh:
