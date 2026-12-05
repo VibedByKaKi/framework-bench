@@ -13,7 +13,7 @@ slint::slint! {
             Text { text: root.message; wrap: word-wrap; }
             input := LineEdit { placeholder-text: "Your guess"; input-type: number; }
             Button { text: "Guess"; clicked => { root.guess(input.text); } }
-            Text { text: "Attempts: \{root.attempts}"; }
+            Text { text: "Attempts: " + root.attempts; }
             Button { text: "New game"; clicked => { input.text = ""; root.reset(); } }
         }
     }
