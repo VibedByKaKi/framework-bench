@@ -272,7 +272,7 @@ jobs:
       matrix:
         include:
           - target: linux
-            cmd: dx build --release --platform linux --no-default-features --features desktop
+            cmd: dx build --release --platform linux --no-default-features --features desktop && strip target/dx/guess/release/linux/app/guess
             size: target/dx/guess/release/linux/app
           - target: android
             cmd: dx bundle --release --platform android --target aarch64-linux-android --no-default-features --features mobile
@@ -296,7 +296,7 @@ jobs:
         run: scripts/gradle-mirror.sh
       - name: Install the dx CLI
         run: |
-          curl -fsSL https://github.com/DioxusLabs/dioxus/releases/download/v0.7.11/dx-x86_64-unknown-linux-gnu.tar.gz | sudo tar xz -C /usr/local/bin
+          curl -fsSL https://github.com/DioxusLabs/dioxus/releases/download/v0.7.10/dx-x86_64-unknown-linux-gnu.tar.gz | sudo tar xz -C /usr/local/bin
           dx --version
       - name: Build and measure
         env: { CMD: "${{ matrix.cmd }}" }
