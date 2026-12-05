@@ -236,7 +236,7 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/PerryTS/perry "$RUNNER_TEMP/perry-src"
           cp -r "$RUNNER_TEMP/perry-src/android-build" apps/perry/_android
-          sed -i 's/com\.skelpo\.pickcolor/dev.kaki.perry.guess/' apps/perry/_android/app/build.gradle.kts
+          grep -rl 'com\.skelpo\.pickcolor' apps/perry/_android/app | xargs sed -i 's/com\.skelpo\.pickcolor/dev.kaki.perry.guess/g'
           rm -f apps/perry/_android/gradlew apps/perry/_android/gradlew.bat
       - name: Install Perry
         run: |

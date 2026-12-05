@@ -14,5 +14,9 @@ beforeSettings { settings ->
 }
 allprojects {
     buildscript.repositories { maven { name = 'mirror'; url = mirror } }
+    // Generated projects such as Tauri's declare repositories in buildSrc itself.
+    if (projectDir.name == 'buildSrc') {
+        repositories { maven { name = 'mirror'; url = mirror } }
+    }
 }
 G
