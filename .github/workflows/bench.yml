@@ -51,9 +51,6 @@ jobs:
           git clone --filter=blob:none --branch stable https://github.com/join-the-flock/flock "$HOME/flock"
           echo "$HOME/flock/bin" >> "$GITHUB_PATH"
           "$HOME/flock/bin/flutter" --version
-      - name: Use Maven Central mirror
-        if: matrix.target == 'android'
-        run: scripts/gradle-mirror.sh
       - name: Scaffold platform folders
         working-directory: apps/flutter
         run: |
