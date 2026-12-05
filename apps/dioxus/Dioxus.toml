@@ -1,0 +1,8 @@
+[application]
+
+[web.app]
+title = "Guess the number"
+
+[bundle]
+identifier = "dev.kaki.dioxus.guess"
+publisher = "kaki"
