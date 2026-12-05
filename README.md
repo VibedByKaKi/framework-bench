@@ -43,8 +43,9 @@ Fastest cross-platform build: **Flutter**. Smallest cross-platform output: **Tau
 |---|---|---|---|---|---|---|
 | Kotlin (Android Views) (native) | 76.3 s | 1 | 17.8 KB | 1 | baseline | baseline |
 | Compose Multiplatform | 89.5 s | 2 | 621.6 KB | 2 | 1.2x | 34.9x |
-| Flock | 189.7 s | 3 | 16.49 MB | 4 | 2.5x | 926.4x |
-| Tauri 2 | 346.2 s | 4 | 7.60 MB | 3 | 4.5x | 427.3x |
+| Flutter | 152.1 s | 3 | 15.96 MB | 4 | 2.0x | 897.0x |
+| Flock | 189.7 s | 4 | 16.49 MB | 5 | 2.5x | 926.4x |
+| Tauri 2 | 346.2 s | 5 | 7.60 MB | 3 | 4.5x | 427.3x |
 
 Fastest cross-platform build: **Compose Multiplatform**. Smallest cross-platform output: **Compose Multiplatform**.
 
@@ -66,9 +67,9 @@ Score is the sum of the build-time rank and the size rank on every target. Lower
 
 | Place | Framework | Targets built | Score |
 |---|---|---|---|
-| 1 | Tauri 2 | 3/3 | 12 |
-| 2 | Compose Multiplatform | 3/3 | 15 |
-| 3 | Flock | 3/3 | 16 |
-| 4 | Flutter | 2/3 | 9 |
+| 1 | Tauri 2 | 3/3 | 13 |
+| 2 | Flutter | 3/3 | 14 |
+| 3 | Compose Multiplatform | 3/3 | 15 |
+| 4 | Flock | 3/3 | 18 |
 
 <!-- RESULTS:END -->
