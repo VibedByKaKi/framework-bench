@@ -252,8 +252,11 @@ jobs:
           # Perry 0.5.1665 links stdlib objects that reference perry-ext-http symbols on a bare
           # GTK4 program without putting that archive on the link line. Append it ourselves.
           if [ "${{ matrix.target }}" = linux ]; then
-            export PERRY_EXTRA_LINK_ARGS="$(ls "$HOME"/.perry/ext/*/x86_64-unknown-linux-gnu/*.a | tr '\n' ' ')"
-            echo "extra link args: $PERRY_EXTRA_LINK_ARGS"
+            mkdir -p "$RUNNER_TEMP/ext"
+            for lib in http net; do
+              zstd -d -q -f "$HOME"/.perry/ext/*/x86_64-unknown-linux-gnu/lib/libperry_ext_$lib.a.zst -o "$RUNNER_TEMP/ext/libperry_ext_$lib.a"
+            done
+            export PERRY_EXTRA_LINK_ARGS="$RUNNER_TEMP/ext/libperry_ext_http.a $RUNNER_TEMP/ext/libperry_ext_net.a"
           fi
           $MEASURE --framework perry --target ${{ matrix.target }} --cwd apps/perry --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
