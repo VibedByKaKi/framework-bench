@@ -7,7 +7,7 @@ results_dir, readme = sys.argv[1], sys.argv[2]
 notes_out = sys.argv[3] if len(sys.argv) > 3 else None
 START, END = "<!-- RESULTS:START -->", "<!-- RESULTS:END -->"
 TARGETS = [("linux", "Desktop (Linux)"), ("android", "Mobile (Android arm64)"), ("web", "Web")]
-LABEL = {"flutter": "Flutter", "flock": "Flock", "perry": "Perry", "dioxus": "Dioxus", "fyne": "Fyne", "tauri": "Tauri 2", "compose": "Compose Multiplatform"}
+LABEL = {"flutter": "Flutter", "flock": "Flock", "perry": "Perry", "dioxus": "Dioxus", "fyne": "Fyne", "flet": "Flet", "tauri": "Tauri 2", "compose": "Compose Multiplatform"}
 NATIVE = {"linux": "GTK 4 (C)", "android": "Kotlin (Android Views)", "web": "HTML + JS"}
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "VibedByKaKi/framework-bench")

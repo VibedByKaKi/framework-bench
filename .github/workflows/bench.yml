@@ -343,8 +343,47 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "dist-fyne-${{ matrix.target }}", path: dist }
 
+  flet:
+    name: flet-${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux
+            cmd: flet build linux --yes
+            size: build/linux
+          - target: android
+            cmd: flet build apk --yes --arch arm64-v8a
+            size: "build/apk/*.apk"
+          - target: web
+            cmd: flet build web --yes
+            size: build/web
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux build dependencies
+        if: matrix.target == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev mpv
+      - uses: actions/setup-java@v4
+        if: matrix.target == 'android'
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Use Maven Central mirror
+        if: matrix.target == 'android'
+        run: scripts/gradle-mirror.sh
+      - name: Install flet
+        run: pip install flet==1.1.4 flet-cli==1.1.4
+      - name: Build and measure
+        env: { CMD: "${{ matrix.cmd }}" }
+        run: $MEASURE --framework flet --target ${{ matrix.target }} --cwd apps/flet --size "${{ matrix.size }}" -- bash -c "$CMD"
+      - uses: actions/upload-artifact@v4
+        with: { name: "result-flet-${{ matrix.target }}", path: results }
+      - uses: actions/upload-artifact@v4
+        with: { name: "dist-flet-${{ matrix.target }}", path: dist }
+
   report:
-    needs: [flutter, tauri, compose, native, perry, dioxus, fyne]
+    needs: [flutter, tauri, compose, native, perry, dioxus, fyne, flet]
     if: always()
     runs-on: ubuntu-24.04
     steps:

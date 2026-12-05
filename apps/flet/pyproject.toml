@@ -1,0 +1,11 @@
+[project]
+name = "guess"
+version = "1.0.0"
+description = "Guess the number"
+requires-python = ">=3.10"
+dependencies = ["flet==1.1.4"]
+
+[tool.flet]
+org = "dev.kaki.flet"
+product = "Guess"
+company = "kaki"
