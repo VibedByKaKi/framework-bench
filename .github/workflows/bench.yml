@@ -48,7 +48,7 @@ jobs:
       - name: Install Flock
         if: matrix.sdk == 'flock'
         run: |
-          git clone --depth 1 --branch stable https://github.com/join-the-flock/flock "$HOME/flock"
+          git clone --filter=blob:none --branch stable https://github.com/join-the-flock/flock "$HOME/flock"
           echo "$HOME/flock/bin" >> "$GITHUB_PATH"
           "$HOME/flock/bin/flutter" --version
       - name: Use Maven Central mirror
