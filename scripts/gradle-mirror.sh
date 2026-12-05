@@ -6,7 +6,10 @@ mkdir -p "$HOME/.gradle/init.d"
 cat > "$HOME/.gradle/init.d/mirror.gradle" <<'G'
 def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
 beforeSettings { settings ->
-    settings.pluginManagement.repositories { maven { name = 'mirror'; url = mirror } }
+    settings.pluginManagement.repositories {
+        maven { name = 'mirror'; url = mirror }
+        gradlePluginPortal()
+    }
     settings.dependencyResolutionManagement.repositories { maven { name = 'mirror'; url = mirror } }
 }
 allprojects {
