@@ -4,10 +4,10 @@ plugins {
 }
 
 android {
-    namespace = "dev.kaki.guess"
+    namespace = "dev.kaki.nativeapp.guess"
     compileSdk = 35
     defaultConfig {
-        applicationId = "dev.kaki.guess"
+        applicationId = "dev.kaki.nativeapp.guess"
         minSdk = 24
         targetSdk = 35
         versionCode = 1

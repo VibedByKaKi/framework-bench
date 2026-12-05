@@ -1,7 +1,7 @@
 {
   "productName": "guess",
   "version": "0.1.0",
-  "identifier": "dev.kaki.guess",
+  "identifier": "dev.kaki.tauri.guess",
   "build": { "frontendDist": "../ui" },
   "app": {
     "windows": [{ "title": "Guess the number", "width": 400, "height": 500 }],

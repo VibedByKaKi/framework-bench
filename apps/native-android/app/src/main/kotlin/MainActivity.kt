@@ -1,4 +1,4 @@
-package dev.kaki.guess
+package dev.kaki.nativeapp.guess
 
 import android.app.Activity
 import android.os.Bundle

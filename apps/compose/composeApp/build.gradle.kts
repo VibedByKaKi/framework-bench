@@ -37,10 +37,10 @@ kotlin {
 }
 
 android {
-    namespace = "dev.kaki.guess"
+    namespace = "dev.kaki.compose.guess"
     compileSdk = 35
     defaultConfig {
-        applicationId = "dev.kaki.guess"
+        applicationId = "dev.kaki.compose.guess"
         minSdk = 24
         targetSdk = 35
         versionCode = 1

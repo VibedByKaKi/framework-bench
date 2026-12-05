@@ -10,6 +10,12 @@ TARGETS = [("linux", "Desktop (Linux)"), ("android", "Mobile (Android arm64)"), 
 LABEL = {"flutter": "Flutter", "flock": "Flock", "perry": "Perry", "tauri": "Tauri 2", "compose": "Compose Multiplatform"}
 NATIVE = {"linux": "GTK 4 (C)", "android": "Kotlin (Android Views)", "web": "HTML + JS"}
 
+REPO = os.environ.get("GITHUB_REPOSITORY", "VibedByKaKi/framework-bench")
+
+def asset(r):
+    ext = "apk" if r["target"] == "android" else "zip"
+    return f"https://github.com/{REPO}/releases/download/latest/{r['framework']}-{r['target']}.{ext}"
+
 rows = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(results_dir, "**", "*.json"), recursive=True))]
 by_target = defaultdict(list)
 for r in rows:
@@ -42,7 +48,7 @@ for t, title in TARGETS:
         if r["native"]: vt = vs = "baseline"
         size = mb(r["size_bytes"])
         if t == "web": size += f" ({mb(r['size_gzip_bytes'])}{NBSP}gzip)"
-        out.append(f"| {r['label']} | {r['build_seconds']:.1f}{NBSP}s | {rt[id(r)]} | {size} | {rs[id(r)]} | {vt} | {vs} |")
+        out.append(f"| [{r['label']}]({asset(r)}) | {r['build_seconds']:.1f}{NBSP}s | {rt[id(r)]} | {size} | {rs[id(r)]} | {vt} | {vs} |")
     out.append("")
     crt, crs = rank(cross, "build_seconds"), rank(cross, "size_bytes")
     for r in cross:
