@@ -29,14 +29,15 @@ iOS, Windows and macOS are not built yet.
 
 | Build | Build time | Time rank | Output size | Size rank | Time vs native | Size vs native |
 |---|---|---|---|---|---|---|
-| [GTK 4 (C) (native)](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/native-linux.zip) | 1.6 s | 1 | 14.5 KB | 1 | baseline | baseline |
-| [Flutter](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flutter-linux.zip) | 16.9 s | 2 | 23.14 MB | 4 | 10.9x | 1599.1x |
-| [Flock](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flock-linux.zip) | 24.9 s | 3 | 23.15 MB | 5 | 16.0x | 1599.4x |
-| [Perry](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/perry-linux.zip) | 42.6 s | 4 | 88.99 MB | 7 | 27.3x | 6148.8x |
-| [Compose Multiplatform](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/compose-linux.zip) | 74.3 s | 5 | 134.76 MB | 8 | 47.6x | 9311.9x |
-| [Dioxus](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/dioxus-linux.zip) | 100.9 s | 6 | 3.40 MB | 2 | 64.7x | 235.2x |
-| [Fyne](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/fyne-linux.zip) | 112.1 s | 7 | 24.59 MB | 6 | 71.8x | 1699.5x |
-| [Tauri 2](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/tauri-linux.zip) | 120.0 s | 8 | 7.29 MB | 3 | 76.9x | 503.5x |
+| [GTK 4 (C) (native)](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/native-linux.zip) | 0.5 s | 1 | 14.5 KB | 1 | baseline | baseline |
+| [Flutter](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flutter-linux.zip) | 21.1 s | 2 | 23.14 MB | 4 | 40.5x | 1599.1x |
+| [Flock](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flock-linux.zip) | 25.0 s | 3 | 23.15 MB | 5 | 48.1x | 1599.4x |
+| [Perry](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/perry-linux.zip) | 36.2 s | 4 | 88.99 MB | 7 | 69.6x | 6148.8x |
+| [Dioxus](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/dioxus-linux.zip) | 105.8 s | 5 | 3.40 MB | 2 | 203.5x | 235.2x |
+| [Compose Multiplatform](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/compose-linux.zip) | 106.0 s | 6 | 134.76 MB | 9 | 203.9x | 9311.9x |
+| [Tauri 2](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/tauri-linux.zip) | 122.5 s | 7 | 7.29 MB | 3 | 235.5x | 503.5x |
+| [Fyne](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/fyne-linux.zip) | 149.2 s | 8 | 24.59 MB | 6 | 287.0x | 1699.5x |
+| [Flet](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flet-linux.zip) | 167.4 s | 9 | 92.31 MB | 8 | 321.9x | 6378.8x |
 
 Fastest cross-platform build: **Flutter**. Smallest cross-platform output: **Dioxus**.
 
@@ -44,13 +45,15 @@ Fastest cross-platform build: **Flutter**. Smallest cross-platform output: **Dio
 
 | Build | Build time | Time rank | Output size | Size rank | Time vs native | Size vs native |
 |---|---|---|---|---|---|---|
-| [Fyne](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/fyne-android.apk) | 39.9 s | 1 | 29.99 MB | 6 | 0.7x | 1683.4x |
-| [Kotlin (Android Views) (native)](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/native-android.apk) | 60.5 s | 2 | 17.8 KB | 1 | baseline | baseline |
-| [Perry](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/perry-android.apk) | 117.1 s | 3 | 58.21 MB | 7 | 1.9x | 3267.0x |
-| [Compose Multiplatform](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/compose-android.apk) | 131.7 s | 4 | 1.38 MB | 2 | 2.2x | 77.2x |
-| [Flock](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flock-android.apk) | 145.9 s | 5 | 16.49 MB | 5 | 2.4x | 925.4x |
-| [Dioxus](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/dioxus-android.apk) | 220.2 s | 6 | 8.74 MB | 4 | 3.6x | 490.5x |
-| [Tauri 2](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/tauri-android.apk) | 242.2 s | 7 | 7.60 MB | 3 | 4.0x | 426.8x |
+| [Fyne](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/fyne-android.apk) | 31.9 s | 1 | 29.99 MB | 7 | 0.5x | 1683.4x |
+| [Kotlin (Android Views) (native)](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/native-android.apk) | 70.4 s | 2 | 17.8 KB | 1 | baseline | baseline |
+| [Perry](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/perry-android.apk) | 132.7 s | 3 | 58.21 MB | 9 | 1.9x | 3267.0x |
+| [Flutter](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flutter-android.apk) | 152.7 s | 4 | 15.96 MB | 5 | 2.2x | 896.0x |
+| [Compose Multiplatform](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/compose-android.apk) | 153.6 s | 5 | 1.38 MB | 2 | 2.2x | 77.2x |
+| [Flock](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flock-android.apk) | 175.5 s | 6 | 16.49 MB | 6 | 2.5x | 925.4x |
+| [Dioxus](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/dioxus-android.apk) | 229.0 s | 7 | 8.74 MB | 4 | 3.3x | 490.5x |
+| [Tauri 2](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/tauri-android.apk) | 274.5 s | 8 | 7.60 MB | 3 | 3.9x | 426.8x |
+| [Flet](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flet-android.apk) | 478.8 s | 9 | 56.33 MB | 8 | 6.8x | 3162.0x |
 
 Fastest cross-platform build: **Fyne**. Smallest cross-platform output: **Compose Multiplatform**.
 
@@ -58,14 +61,15 @@ Fastest cross-platform build: **Fyne**. Smallest cross-platform output: **Compos
 
 | Build | Build time | Time rank | Output size | Size rank | Time vs native | Size vs native |
 |---|---|---|---|---|---|---|
-| [Tauri 2](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/tauri-web.zip) | 0.0 s | 1 | 1.3 KB (0.7 KB gzip) | 2 | 0.0x | 1.0x |
-| [HTML + JS (native)](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/native-web.zip) | 0.0 s | 2 | 1.3 KB (0.7 KB gzip) | 1 | baseline | baseline |
-| [Perry](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/perry-web.zip) | 0.0 s | 3 | 260.7 KB (58.1 KB gzip) | 3 | 4.0x | 201.5x |
-| [Fyne](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/fyne-web.zip) | 26.4 s | 4 | 37.55 MB (12.08 MB gzip) | 6 | 2640.0x | 29015.6x |
-| [Flutter](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flutter-web.zip) | 28.9 s | 5 | 41.95 MB (13.91 MB gzip) | 8 | 2891.0x | 32416.9x |
-| [Flock](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flock-web.zip) | 39.4 s | 6 | 41.56 MB (13.80 MB gzip) | 7 | 3943.0x | 32116.9x |
-| [Dioxus](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/dioxus-web.zip) | 48.9 s | 7 | 789.3 KB (274.6 KB gzip) | 4 | 4886.0x | 610.0x |
-| [Compose Multiplatform](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/compose-web.zip) | 377.1 s | 8 | 12.98 MB (4.30 MB gzip) | 5 | 37714.0x | 10032.2x |
+| [HTML + JS (native)](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/native-web.zip) | 0.0 s | 1 | 1.3 KB (0.7 KB gzip) | 1 | baseline | baseline |
+| [Tauri 2](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/tauri-web.zip) | 0.0 s | 2 | 1.3 KB (0.7 KB gzip) | 2 | n/a | 1.0x |
+| [Perry](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/perry-web.zip) | 0.0 s | 3 | 260.7 KB (58.1 KB gzip) | 3 | n/a | 201.5x |
+| [Fyne](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/fyne-web.zip) | 19.3 s | 4 | 37.55 MB (12.08 MB gzip) | 7 | n/a | 29015.6x |
+| [Flock](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flock-web.zip) | 26.0 s | 5 | 41.56 MB (13.80 MB gzip) | 8 | n/a | 32116.9x |
+| [Flutter](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flutter-web.zip) | 27.2 s | 6 | 41.95 MB (13.91 MB gzip) | 9 | n/a | 32416.9x |
+| [Dioxus](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/dioxus-web.zip) | 50.5 s | 7 | 789.3 KB (274.6 KB gzip) | 4 | n/a | 610.0x |
+| [Flet](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flet-web.zip) | 173.7 s | 8 | 13.52 MB (4.71 MB gzip) | 6 | n/a | 10450.2x |
+| [Compose Multiplatform](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/compose-web.zip) | 280.8 s | 9 | 12.98 MB (4.30 MB gzip) | 5 | n/a | 10032.2x |
 
 Fastest cross-platform build: **Tauri 2**. Smallest cross-platform output: **Tauri 2**.
 
@@ -76,11 +80,12 @@ Score is the sum of the build-time rank and the size rank on every target. Lower
 | Place | Framework | Targets built | Score |
 |---|---|---|---|
 | 1 | Tauri 2 | 3/3 | 19 |
-| 2 | Perry | 3/3 | 21 |
-| 3 | Dioxus | 3/3 | 23 |
-| 4 | Flock | 3/3 | 25 |
-| 5 | Fyne | 3/3 | 25 |
-| 6 | Compose Multiplatform | 3/3 | 26 |
-| 7 | Flutter | 2/3 | 15 |
+| 2 | Dioxus | 3/3 | 23 |
+| 3 | Perry | 3/3 | 23 |
+| 4 | Flutter | 3/3 | 24 |
+| 5 | Flock | 3/3 | 27 |
+| 6 | Fyne | 3/3 | 28 |
+| 7 | Compose Multiplatform | 3/3 | 30 |
+| 8 | Flet | 3/3 | 42 |
 
 <!-- RESULTS:END -->
