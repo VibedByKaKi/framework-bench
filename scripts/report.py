@@ -16,7 +16,9 @@ for r in rows:
     r["label"] = NATIVE[r["target"]] + " (native)" if r["native"] else LABEL[r["framework"]]
     by_target[r["target"]].append(r)
 
-def mb(n): return f"{n / 1e6:.2f} MB" if n >= 1e6 else f"{n / 1e3:.1f} KB"
+NBSP = "\u00a0"
+
+def mb(n): return f"{n / 1e6:.2f}{NBSP}MB" if n >= 1e6 else f"{n / 1e3:.1f}{NBSP}KB"
 
 def rank(items, key):
     order = sorted(items, key=lambda r: r[key])
@@ -39,8 +41,8 @@ for t, title in TARGETS:
         vs = f"{r['size_bytes'] / nat['size_bytes']:.1f}x" if nat and nat["size_bytes"] else "n/a"
         if r["native"]: vt = vs = "baseline"
         size = mb(r["size_bytes"])
-        if t == "web": size += f" ({mb(r['size_gzip_bytes'])} gzip)"
-        out.append(f"| {r['label']} | {r['build_seconds']:.1f} s | {rt[id(r)]} | {size} | {rs[id(r)]} | {vt} | {vs} |")
+        if t == "web": size += f" ({mb(r['size_gzip_bytes'])}{NBSP}gzip)"
+        out.append(f"| {r['label']} | {r['build_seconds']:.1f}{NBSP}s | {rt[id(r)]} | {size} | {rs[id(r)]} | {vt} | {vs} |")
     out.append("")
     crt, crs = rank(cross, "build_seconds"), rank(cross, "size_bytes")
     for r in cross:
