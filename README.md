@@ -28,10 +28,10 @@ iOS, Windows and macOS are not built yet.
 
 | Build | Build time | Time rank | Output size | Size rank | Time vs native | Size vs native |
 |---|---|---|---|---|---|---|
-| GTK 4 (C) (native) | 1.8 s | 1 | 14.5 KB | 1 | baseline | baseline |
-| Flutter | 20.8 s | 2 | 23.14 MB | 3 | 11.5x | 1599.1x |
-| Compose Multiplatform | 73.9 s | 3 | 134.76 MB | 4 | 40.8x | 9311.8x |
-| Tauri 2 | 151.7 s | 4 | 7.29 MB | 2 | 83.8x | 503.5x |
+| GTK 4 (C) (native) | 2.5 s | 1 | 14.5 KB | 1 | baseline | baseline |
+| Flutter | 28.8 s | 2 | 23.14 MB | 3 | 11.4x | 1599.1x |
+| Compose Multiplatform | 74.9 s | 3 | 134.76 MB | 4 | 29.7x | 9311.8x |
+| Tauri 2 | 122.3 s | 4 | 7.29 MB | 2 | 48.5x | 503.5x |
 
 Fastest cross-platform build: **Flutter**. Smallest cross-platform output: **Tauri 2**.
 
@@ -39,10 +39,12 @@ Fastest cross-platform build: **Flutter**. Smallest cross-platform output: **Tau
 
 | Build | Build time | Time rank | Output size | Size rank | Time vs native | Size vs native |
 |---|---|---|---|---|---|---|
-| Kotlin (Android Views) (native) | 61.5 s | 1 | 17.8 KB | 1 | baseline | baseline |
-| Compose Multiplatform | 109.0 s | 2 | 621.6 KB | 2 | 1.8x | 34.9x |
+| Kotlin (Android Views) (native) | 83.5 s | 1 | 17.8 KB | 1 | baseline | baseline |
+| Flutter | 151.7 s | 2 | 15.96 MB | 4 | 1.8x | 897.0x |
+| Compose Multiplatform | 189.3 s | 3 | 621.6 KB | 2 | 2.3x | 34.9x |
+| Tauri 2 | 256.2 s | 4 | 7.60 MB | 3 | 3.1x | 427.3x |
 
-Fastest cross-platform build: **Compose Multiplatform**. Smallest cross-platform output: **Compose Multiplatform**.
+Fastest cross-platform build: **Flutter**. Smallest cross-platform output: **Compose Multiplatform**.
 
 ### Web
 
@@ -50,8 +52,8 @@ Fastest cross-platform build: **Compose Multiplatform**. Smallest cross-platform
 |---|---|---|---|---|---|---|
 | HTML + JS (native) | 0.0 s | 1 | 1.3 KB (0.7 KB gzip) | 1 | baseline | baseline |
 | Tauri 2 | 0.0 s | 2 | 1.3 KB (0.7 KB gzip) | 2 | n/a | 1.0x |
-| Flutter | 22.4 s | 3 | 41.95 MB (13.91 MB gzip) | 4 | n/a | 32416.9x |
-| Compose Multiplatform | 279.5 s | 4 | 12.98 MB (4.30 MB gzip) | 3 | n/a | 10032.0x |
+| Flutter | 22.7 s | 3 | 41.95 MB (13.91 MB gzip) | 4 | n/a | 32416.9x |
+| Compose Multiplatform | 275.9 s | 4 | 12.98 MB (4.30 MB gzip) | 3 | n/a | 10032.0x |
 
 Fastest cross-platform build: **Tauri 2**. Smallest cross-platform output: **Tauri 2**.
 
@@ -61,8 +63,8 @@ Score is the sum of the build-time rank and the size rank on every target. Lower
 
 | Place | Framework | Targets built | Score |
 |---|---|---|---|
-| 1 | Compose Multiplatform | 3/3 | 12 |
-| 2 | Tauri 2 | 2/3 | 6 |
-| 3 | Flutter | 2/3 | 8 |
+| 1 | Tauri 2 | 3/3 | 11 |
+| 2 | Flutter | 3/3 | 12 |
+| 3 | Compose Multiplatform | 3/3 | 13 |
 
 <!-- RESULTS:END -->
