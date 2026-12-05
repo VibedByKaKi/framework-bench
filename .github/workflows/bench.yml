@@ -379,8 +379,63 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "dist-flet-${{ matrix.target }}", path: dist }
 
+  slint:
+    name: slint-${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux
+            cmd: cargo build --release --features desktop
+            size: target/release/guess
+          - target: android
+            cmd: cargo apk build --release --lib --target aarch64-linux-android --no-default-features --features android
+            size: "target/release/apk/*.apk"
+          - target: web
+            cmd: >-
+              cargo build --release --target wasm32-unknown-unknown --lib --no-default-features --features web &&
+              wasm-bindgen --target web --no-typescript --out-dir dist target/wasm32-unknown-unknown/release/guess.wasm &&
+              cp web/index.html dist/
+            size: dist
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux build dependencies
+        if: matrix.target == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libgl1-mesa-dev
+      - uses: actions/setup-java@v4
+        if: matrix.target == 'android'
+        with: { distribution: temurin, java-version: "17" }
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target == 'android' && 'aarch64-linux-android' || matrix.target == 'web' && 'wasm32-unknown-unknown' || '' }}
+      - name: Install cargo-apk and a signing key
+        if: matrix.target == 'android'
+        run: |
+          cargo install cargo-apk --locked
+          keytool -genkeypair -keystore "$RUNNER_TEMP/slint.jks" -storepass android -keypass android -alias key -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
+          echo "CARGO_APK_RELEASE_KEYSTORE=$RUNNER_TEMP/slint.jks" >> "$GITHUB_ENV"
+          echo "CARGO_APK_RELEASE_KEYSTORE_PASSWORD=android" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+      - name: Install wasm-bindgen
+        id: wb
+        if: matrix.target == 'web'
+        working-directory: apps/slint
+        run: |
+          cargo generate-lockfile
+          v=$(grep -A1 'name = "wasm-bindgen"' Cargo.lock | grep version | cut -d'"' -f2)
+          cargo install wasm-bindgen-cli --version "$v" --locked
+      - name: Build and measure
+        env: { CMD: "${{ matrix.cmd }}" }
+        run: $MEASURE --framework slint --target ${{ matrix.target }} --cwd apps/slint --size "${{ matrix.size }}" -- bash -c "$CMD"
+      - uses: actions/upload-artifact@v4
+        with: { name: "result-slint-${{ matrix.target }}", path: results }
+      - uses: actions/upload-artifact@v4
+        with: { name: "dist-slint-${{ matrix.target }}", path: dist }
+
   report:
-    needs: [flutter, tauri, compose, native, perry, dioxus, fyne, flet]
+    needs: [flutter, tauri, compose, native, perry, dioxus, fyne, flet, slint]
     if: always()
     runs-on: ubuntu-24.04
     steps:
