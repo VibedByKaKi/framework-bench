@@ -1,0 +1,6 @@
+[Details]
+  Icon = "icon.png"
+  Name = "guess"
+  ID = "dev.kaki.fyne.guess"
+  Version = "1.0.0"
+  Build = 1

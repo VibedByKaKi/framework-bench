@@ -308,8 +308,43 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "dist-dioxus-${{ matrix.target }}", path: dist }
 
+  fyne:
+    name: fyne-${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux
+            cmd: go mod tidy && go build -ldflags "-s -w" -o guess .
+            size: guess
+          - target: android
+            cmd: go mod tidy && fyne package -os android/arm64 -app-id dev.kaki.fyne.guess
+            size: "*.apk"
+          - target: web
+            cmd: go mod tidy && fyne package -os wasm --release
+            size: wasm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux build dependencies
+        if: matrix.target == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev xorg-dev
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - name: Install the fyne CLI
+        run: go install fyne.io/tools/cmd/fyne@latest
+      - name: Build and measure
+        env: { CMD: "${{ matrix.cmd }}" }
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          $MEASURE --framework fyne --target ${{ matrix.target }} --cwd apps/fyne --size "${{ matrix.size }}" -- bash -c "$CMD"
+      - uses: actions/upload-artifact@v4
+        with: { name: "result-fyne-${{ matrix.target }}", path: results }
+      - uses: actions/upload-artifact@v4
+        with: { name: "dist-fyne-${{ matrix.target }}", path: dist }
+
   report:
-    needs: [flutter, tauri, compose, native, perry, dioxus]
+    needs: [flutter, tauri, compose, native, perry, dioxus, fyne]
     if: always()
     runs-on: ubuntu-24.04
     steps:
