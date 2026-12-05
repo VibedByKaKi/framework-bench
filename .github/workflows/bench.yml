@@ -434,8 +434,52 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "dist-slint-${{ matrix.target }}", path: dist }
 
+  avalonia:
+    name: avalonia-${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux
+            cmd: dotnet publish guess.Desktop/guess.Desktop.csproj -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o out
+            size: out
+          - target: android
+            cmd: dotnet publish guess.Android/guess.Android.csproj -c Release -r android-arm64 -p:AndroidPackageFormat=apk -p:AcceptAndroidSDKLicenses=true -o out
+            size: "out/*-Signed.apk"
+          - target: web
+            cmd: dotnet publish guess.Browser/guess.Browser.csproj -c Release -o out
+            size: out/wwwroot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: matrix.target == 'android'
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - name: Scaffold the Avalonia solution
+        run: |
+          dotnet new install Avalonia.Templates::12.2.1
+          dotnet new avalonia.xplat -n guess -o apps/avalonia/proj
+          cp apps/avalonia/overlay/MainView.axaml apps/avalonia/overlay/MainView.axaml.cs apps/avalonia/proj/guess/Views/
+          sed -i 's#<ApplicationId>[^<]*</ApplicationId>#<ApplicationId>dev.kaki.avalonia.guess</ApplicationId>#' apps/avalonia/proj/guess.Android/guess.Android.csproj
+          find apps/avalonia/proj -maxdepth 2 -name '*.csproj'
+      - name: Install workloads
+        run: |
+          if [ "${{ matrix.target }}" = android ]; then sudo -E env "PATH=$PATH" dotnet workload install android; fi
+          if [ "${{ matrix.target }}" = web ]; then sudo -E env "PATH=$PATH" dotnet workload install wasm-tools; fi
+      - name: Build and measure
+        env: { CMD: "${{ matrix.cmd }}" }
+        run: |
+          export ANDROID_HOME ANDROID_SDK_ROOT="$ANDROID_HOME"
+          $MEASURE --framework avalonia --target ${{ matrix.target }} --cwd apps/avalonia/proj --size "${{ matrix.size }}" -- bash -c "$CMD"
+      - uses: actions/upload-artifact@v4
+        with: { name: "result-avalonia-${{ matrix.target }}", path: results }
+      - uses: actions/upload-artifact@v4
+        with: { name: "dist-avalonia-${{ matrix.target }}", path: dist }
+
   report:
-    needs: [flutter, tauri, compose, native, perry, dioxus, fyne, flet, slint]
+    needs: [flutter, tauri, compose, native, perry, dioxus, fyne, flet, slint, avalonia]
     if: always()
     runs-on: ubuntu-24.04
     steps:

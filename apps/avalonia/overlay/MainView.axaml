@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="guess.Views.MainView">
+  <StackPanel Margin="16" Spacing="8">
+    <TextBlock x:Name="Message" TextWrapping="Wrap" />
+    <TextBox x:Name="Entry" Watermark="Your guess" />
+    <Button x:Name="GuessButton" Content="Guess" />
+    <TextBlock x:Name="Count" Text="Attempts: 0" />
+    <Button x:Name="NewGameButton" Content="New game" />
+  </StackPanel>
+</UserControl>
