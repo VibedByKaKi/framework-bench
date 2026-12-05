@@ -9,7 +9,7 @@ p.add_argument("--cwd", required=True)
 p.add_argument("--size", required=True, help="output file, dir or glob, relative to --cwd")
 p.add_argument("--out", required=True)
 p.add_argument("--native", action="store_true")
-p.add_argument("--retries", type=int, default=2, help="extra attempts after a failed build, for transient network errors")
+p.add_argument("--retries", type=int, default=4, help="extra attempts after a failed build, for transient network errors")
 p.add_argument("--dist", help="directory to copy the packaged deliverable into")
 p.add_argument("cmd", nargs=argparse.REMAINDER)
 a = p.parse_args()
@@ -25,7 +25,8 @@ while True:
         break
     if attempts > a.retries:
         sys.exit(rc)
-    print(f"build failed with exit code {rc}, retrying (attempt {attempts + 1})", flush=True)
+    print(f"build failed with exit code {rc}, retrying in 30 s (attempt {attempts + 1})", flush=True)
+    time.sleep(30)
 
 matches = glob.glob(os.path.join(a.cwd, a.size), recursive=True)
 if not matches:
