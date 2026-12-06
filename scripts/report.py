@@ -35,21 +35,20 @@ def chart_svg(points):
     """Scatter plot of desktop build time (x) against Android build time (y)."""
     P = 560
     W, H, L, R, T, B = P + 130, P + 90, 70, 60, 30, 60
-    xmax = ymax = max(max(p[1], p[2]) for p in points) * 1.1
-    def step(m):
-        for s in (5, 10, 20, 25, 50, 100, 200, 250, 500):
-            if m / s <= 8: return s
-        return 1000
-    sx, sy = step(xmax), step(ymax)
-    X = lambda v: L + v / xmax * (W - L - R)
-    Y = lambda v: H - B - v / ymax * (H - B - T)
+    
+    import math
+    lo, hi = 1, 10 ** math.ceil(math.log10(max(max(p[1], p[2]) for p in points)))
+    f = lambda v: (math.log10(max(v, lo)) - math.log10(lo)) / (math.log10(hi) - math.log10(lo))
+    X = lambda v: L + f(v) * (W - L - R)
+    Y = lambda v: H - B - f(v) * (H - B - T)
     g = []
-    for v in range(0, int(xmax) + 1, sx):
+    for v in [10 ** k * m for k in range(0, int(math.log10(hi)) + 1) for m in (1, 2, 5)]:
+        if v > hi: continue
+        mj = str(v)[0] == "1"
         g.append(f'<line class="grid" x1="{X(v):.1f}" y1="{T}" x2="{X(v):.1f}" y2="{H - B}"/><text x="{X(v):.1f}" y="{H - B + 18}" text-anchor="middle">{v}</text>')
-    for v in range(0, int(ymax) + 1, sy):
         g.append(f'<line class="grid" x1="{L}" y1="{Y(v):.1f}" x2="{W - R}" y2="{Y(v):.1f}"/><text x="{L - 8}" y="{Y(v) + 4:.1f}" text-anchor="end">{v}</text>')
-    g.append(f'<text x="{(L + W - R) / 2}" y="{H - 14}" text-anchor="middle" class="axis">Desktop (Linux) build time, seconds</text>')
-    g.append(f'<text transform="translate(16 {(T + H - B) / 2}) rotate(-90)" text-anchor="middle" class="axis">Mobile (Android arm64) build time, seconds</text>')
+    g.append(f'<text x="{(L + W - R) / 2}" y="{H - 14}" text-anchor="middle" class="axis">Desktop (Linux) build time, seconds (log scale)</text>')
+    g.append(f'<text transform="translate(16 {(T + H - B) / 2}) rotate(-90)" text-anchor="middle" class="axis">Mobile (Android arm64) build time, seconds (log scale)</text>')
     for label, x, y, native in sorted(points, key=lambda p: p[1]):
         cls = "native" if native else "fw"
         g.append(f'<circle class="{cls}" fill="{'#cf222e' if native else '#0969da'}" cx="{X(x):.1f}" cy="{Y(y):.1f}" r="5"/>')
