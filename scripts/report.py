@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read result JSON files, rank them per target, rewrite the README results block."""
-import glob, json, os, sys
+import glob, json, os, statistics, sys
 from collections import defaultdict
 
 results_dir, readme = sys.argv[1], sys.argv[2]
@@ -16,15 +16,47 @@ def asset(r):
     ext = "apk" if r["target"] == "android" else "zip"
     return f"https://github.com/{REPO}/releases/download/latest/{r['framework']}-{r['target']}.{ext}"
 
-rows = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(results_dir, "**", "*.json"), recursive=True))]
+runs = defaultdict(list)
+for f in sorted(glob.glob(os.path.join(results_dir, "**", "*.json"), recursive=True)):
+    r = json.load(open(f))
+    runs[(r["framework"], r["target"])].append(r)
+
+def sd(values):
+    return statistics.stdev(values) if len(values) > 1 else 0.0
+
+rows = []
+for group in runs.values():
+    r = dict(group[0])
+    r["n"] = len(group)
+    r["attempts"] = max(g.get("attempts", 1) for g in group)
+    for key in ("build_seconds", "size_bytes", "size_gzip_bytes"):
+        vals = [g[key] for g in group]
+        r[key], r[key + "_sd"] = statistics.mean(vals), sd(vals)
+    rows.append(r)
+rows.sort(key=lambda r: (r["target"], r["framework"]))
 by_target = defaultdict(list)
 for r in rows:
     r["label"] = NATIVE[r["target"]] + " (native)" if r["native"] else LABEL[r["framework"]]
     by_target[r["target"]].append(r)
 
 NBSP = "\u00a0"
+RUNS = max((r["n"] for r in rows), default=1)
 
-def mb(n): return f"{n / 1e6:.2f}{NBSP}MB" if n >= 1e6 else f"{n / 1e3:.1f}{NBSP}KB"
+PM = f"{NBSP}\u00b1{NBSP}"
+
+def mb(n, spread=0.0):
+    value, unit, digits = (n / 1e6, "MB", 2) if n >= 1e6 else (n / 1e3, "KB", 1)
+    text = f"{value:.{digits}f}"
+    err = f"{spread / (1e6 if unit == 'MB' else 1e3):.{digits}f}"
+    if float(err) > 0:
+        text += PM + err
+    return f"{text}{NBSP}{unit}"
+
+def partial(r):
+    return "" if r["n"] == RUNS else f" (n={r['n']})"
+
+def seconds(r):
+    return f"{r['build_seconds']:.1f}{PM}{r['build_seconds_sd']:.1f}{NBSP}s"
 
 def rank(items, key):
     order = sorted(items, key=lambda r: r[key])
@@ -53,13 +85,19 @@ def chart_svg(points, xlabel, ylabel):
         k += 1
     g.append(f'<text x="{(L + W - R) / 2}" y="{H - 14}" text-anchor="middle" class="axis">{xlabel} (log scale)</text>')
     g.append(f'<text transform="translate(16 {(T + H - B) / 2}) rotate(-90)" text-anchor="middle" class="axis">{ylabel} (log scale)</text>')
-    for label, x, y, native in sorted(points, key=lambda p: p[1]):
+    for label, x, y, native, xe, ye in sorted(points, key=lambda p: p[1]):
         colour = "#cf222e" if native else "#0969da"
+        if xe:
+            x0, x1 = X(max(x - xe, lo)), X(x + xe)
+            g.append(f'<path class="bar {"enative" if native else "efw"}" d="M{x0:.1f} {Y(y):.1f}H{x1:.1f}M{x0:.1f} {Y(y) - 4:.1f}V{Y(y) + 4:.1f}M{x1:.1f} {Y(y) - 4:.1f}V{Y(y) + 4:.1f}"/>')
+        if ye:
+            y0, y1 = Y(max(y - ye, lo)), Y(y + ye)
+            g.append(f'<path class="bar {"enative" if native else "efw"}" d="M{X(x):.1f} {y0:.1f}V{y1:.1f}M{X(x) - 4:.1f} {y0:.1f}H{X(x) + 4:.1f}M{X(x) - 4:.1f} {y1:.1f}H{X(x) + 4:.1f}"/>')
         g.append(f'<circle class="{"native" if native else "fw"}" fill="{colour}" cx="{X(x):.1f}" cy="{Y(y):.1f}" r="5"/>')
-        g.append(f'<text x="{X(x) + 8:.1f}" y="{Y(y) + 4:.1f}">{label}</text>')
+        g.append(f'<text x="{X(x + xe) + 8:.1f}" y="{Y(y) + 4:.1f}">{label}</text>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="sans-serif" font-size="12">'
-            '<style>text{fill:#24292f}.axis{font-size:13px}.grid{stroke:#d0d7de;stroke-width:1}.fw{fill:#0969da}.native{fill:#cf222e}'
-            '@media (prefers-color-scheme:dark){text{fill:#e6edf3}.grid{stroke:#30363d}.fw{fill:#58a6ff}.native{fill:#ff7b72}}</style>'
+            '<style>text{fill:#24292f}.axis{font-size:13px}.grid{stroke:#d0d7de;stroke-width:1}.fw{fill:#0969da}.native{fill:#cf222e}.bar{fill:none;stroke-width:1.5;opacity:.7}.efw{stroke:#0969da}.enative{stroke:#cf222e}'
+            '@media (prefers-color-scheme:dark){text{fill:#e6edf3}.grid{stroke:#30363d}.fw{fill:#58a6ff}.native{fill:#ff7b72}.efw{stroke:#58a6ff}.enative{stroke:#ff7b72}}</style>'
             + "".join(g) + '</svg>')
 
 out = []
@@ -78,9 +116,9 @@ for t, title in TARGETS:
         vt = f"{r['build_seconds'] / nat['build_seconds']:.1f}x" if nat and nat["build_seconds"] else "n/a"
         vs = f"{r['size_bytes'] / nat['size_bytes']:.1f}x" if nat and nat["size_bytes"] else "n/a"
         if r["native"]: vt = vs = "baseline"
-        size = mb(r["size_bytes"])
-        if t == "web": size += f" ({mb(r['size_gzip_bytes'])}{NBSP}gzip)"
-        out.append(f"| [{r['label']}]({asset(r)}) | {r['build_seconds']:.1f}{NBSP}s{'' if r.get('attempts', 1) == 1 else ' †'} | {rt[id(r)]} | {size} | {rs[id(r)]} | {vt} | {vs} |")
+        size = mb(r["size_bytes"], r["size_bytes_sd"])
+        if t == "web": size += f" ({mb(r['size_gzip_bytes'], r['size_gzip_bytes_sd'])} gzip)"
+        out.append(f"| [{r['label']}]({asset(r)}) | {seconds(r)}{partial(r)}{'' if r.get('attempts', 1) == 1 else ' †'} | {rt[id(r)]} | {size} | {rs[id(r)]} | {vt} | {vs} |")
     out.append("")
     crt, crs = rank(cross, "build_seconds"), rank(cross, "size_bytes")
     for r in cross:
@@ -112,15 +150,18 @@ pairs = [pr for pr in map(pair, sorted({r["framework"] for r in rows})) if pr]
 if pairs:
     os.makedirs(docs, exist_ok=True)
     name = lambda d: "Native baseline" if d["native"] else d["label"]
-    time_pts = [(name(d), d["build_seconds"], a["build_seconds"], d["native"]) for d, a in pairs]
+    time_pts = [(name(d), d["build_seconds"], a["build_seconds"], d["native"], d["build_seconds_sd"], a["build_seconds_sd"]) for d, a in pairs]
     open(os.path.join(docs, "build-time.svg"), "w").write(chart_svg(time_pts, "Desktop (Linux) build time, seconds", "Mobile (Android arm64) build time, seconds"))
     out.append("### Desktop against mobile build time\n")
-    out.append("![Scatter plot of desktop build time against Android build time. Blue dots are cross-platform frameworks, the red dot is the native baseline. Closer to the origin is faster.](docs/build-time.svg)\n")
-    size_pts = [(name(d), (d["size_bytes"] + a["size_bytes"]) / 1e6, d["build_seconds"] + a["build_seconds"], d["native"]) for d, a in pairs]
+    out.append("![Scatter plot of desktop build time against Android build time. Blue dots are cross-platform frameworks, the red dot is the native baseline. Bars show one standard deviation across runs. Closer to the origin is faster.](docs/build-time.svg)\n")
+    quad = lambda *v: sum(x * x for x in v) ** 0.5
+    size_pts = [(name(d), (d["size_bytes"] + a["size_bytes"]) / 1e6, d["build_seconds"] + a["build_seconds"], d["native"],
+                 quad(d["size_bytes_sd"], a["size_bytes_sd"]) / 1e6, quad(d["build_seconds_sd"], a["build_seconds_sd"])) for d, a in pairs]
     open(os.path.join(docs, "size-time.svg"), "w").write(chart_svg(size_pts, "Desktop + Android output size, MB", "Desktop + Android build time, seconds"))
     out.append("### Output size against build time\n")
-    out.append("![Scatter plot of combined desktop and Android output size against combined build time. Blue dots are cross-platform frameworks, the red dot is the native baseline. Closer to the origin is smaller and faster.](docs/size-time.svg)\n")
+    out.append("![Scatter plot of combined desktop and Android output size against combined build time. Blue dots are cross-platform frameworks, the red dot is the native baseline. Bars show one standard deviation across runs. Closer to the origin is smaller and faster.](docs/size-time.svg)\n")
 
+out.append(f"Times and sizes are the mean of {RUNS} runs, each on its own fresh runner. The value after the \u00b1 sign is the sample standard deviation, so it shows how far single runs scatter. A size without it was identical in every run. A cell marked (n=2) averages fewer runs because the others failed.\n")
 if any(r.get("attempts", 1) > 1 for r in rows):
     out.append("† The build failed on a network error and passed on a retry. The time is for the passing attempt, which may reuse files the failed one downloaded.\n")
 body = "\n".join(out) if out else "No results yet."

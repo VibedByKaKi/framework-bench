@@ -18,13 +18,14 @@ env:
 
 jobs:
   flutter:
-    name: ${{ matrix.sdk }}-${{ matrix.target }}
+    name: ${{ matrix.sdk }}-${{ matrix.target }}-${{ matrix.run }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         sdk: [flutter, flock]
         target: [linux, android, web]
+        run: [1, 2, 3]
         include:
           - target: linux
             cmd: flutter build linux --release
@@ -59,18 +60,21 @@ jobs:
           flutter pub get
       - name: Build and measure
         env: { CMD: "${{ matrix.cmd }}" }
-        run: $MEASURE --framework ${{ matrix.sdk }} --target ${{ matrix.target }} --cwd apps/flutter --size "${{ matrix.size }}" -- bash -c "$CMD"
+        run: $MEASURE --run ${{ matrix.run }} --framework ${{ matrix.sdk }} --target ${{ matrix.target }} --cwd apps/flutter --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
-        with: { name: "result-${{ matrix.sdk }}-${{ matrix.target }}", path: results }
+        with: { name: "result-${{ matrix.sdk }}-${{ matrix.target }}-${{ matrix.run }}", path: results }
       - uses: actions/upload-artifact@v4
+        if: matrix.run == 1
         with: { name: "dist-${{ matrix.sdk }}-${{ matrix.target }}", path: dist }
 
   tauri:
-    name: tauri-${{ matrix.target }}
+    name: tauri-${{ matrix.target }}-${{ matrix.run }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
+        target: [linux, android, web]
+        run: [1, 2, 3]
         include:
           - target: linux
             cmd: tauri build --no-bundle
@@ -110,18 +114,21 @@ jobs:
         env: { CMD: "${{ matrix.cmd }}" }
         run: |
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          $MEASURE --framework tauri --target ${{ matrix.target }} --cwd apps/tauri --size "${{ matrix.size }}" -- bash -c "$CMD"
+          $MEASURE --run ${{ matrix.run }} --framework tauri --target ${{ matrix.target }} --cwd apps/tauri --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
-        with: { name: "result-tauri-${{ matrix.target }}", path: results }
+        with: { name: "result-tauri-${{ matrix.target }}-${{ matrix.run }}", path: results }
       - uses: actions/upload-artifact@v4
+        if: matrix.run == 1
         with: { name: "dist-tauri-${{ matrix.target }}", path: dist }
 
   compose:
-    name: compose-${{ matrix.target }}
+    name: compose-${{ matrix.target }}-${{ matrix.run }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
+        target: [linux, android, web]
+        run: [1, 2, 3]
         include:
           - target: linux
             cmd: gradle --no-daemon :composeApp:createDistributable
@@ -142,18 +149,21 @@ jobs:
         run: scripts/gradle-mirror.sh
       - name: Build and measure
         env: { CMD: "${{ matrix.cmd }}" }
-        run: $MEASURE --framework compose --target ${{ matrix.target }} --cwd apps/compose --size "${{ matrix.size }}" -- bash -c "$CMD"
+        run: $MEASURE --run ${{ matrix.run }} --framework compose --target ${{ matrix.target }} --cwd apps/compose --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
-        with: { name: "result-compose-${{ matrix.target }}", path: results }
+        with: { name: "result-compose-${{ matrix.target }}-${{ matrix.run }}", path: results }
       - uses: actions/upload-artifact@v4
+        if: matrix.run == 1
         with: { name: "dist-compose-${{ matrix.target }}", path: dist }
 
   native:
-    name: native-${{ matrix.target }}
+    name: native-${{ matrix.target }}-${{ matrix.run }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
+        target: [linux, android, web]
+        run: [1, 2, 3]
         include:
           - target: linux
             dir: native-linux
@@ -183,18 +193,21 @@ jobs:
         run: scripts/gradle-mirror.sh
       - name: Build and measure
         env: { CMD: "${{ matrix.cmd }}" }
-        run: $MEASURE --native --framework native --target ${{ matrix.target }} --cwd apps/${{ matrix.dir }} --size "${{ matrix.size }}" -- bash -c "$CMD"
+        run: $MEASURE --run ${{ matrix.run }} --native --framework native --target ${{ matrix.target }} --cwd apps/${{ matrix.dir }} --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
-        with: { name: "result-native-${{ matrix.target }}", path: results }
+        with: { name: "result-native-${{ matrix.target }}-${{ matrix.run }}", path: results }
       - uses: actions/upload-artifact@v4
+        if: matrix.run == 1
         with: { name: "dist-native-${{ matrix.target }}", path: dist }
 
   perry:
-    name: perry-${{ matrix.target }}
+    name: perry-${{ matrix.target }}-${{ matrix.run }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
+        target: [linux, android, web]
+        run: [1, 2, 3]
         include:
           - target: linux
             cmd: perry src/main.ts -o guess --target linux
@@ -255,18 +268,21 @@ jobs:
             done
             export PERRY_EXTRA_LINK_ARGS="$RUNNER_TEMP/ext/libperry_ext_http.a $RUNNER_TEMP/ext/libperry_ext_net.a"
           fi
-          $MEASURE --framework perry --target ${{ matrix.target }} --cwd apps/perry --size "${{ matrix.size }}" -- bash -c "$CMD"
+          $MEASURE --run ${{ matrix.run }} --framework perry --target ${{ matrix.target }} --cwd apps/perry --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
-        with: { name: "result-perry-${{ matrix.target }}", path: results }
+        with: { name: "result-perry-${{ matrix.target }}-${{ matrix.run }}", path: results }
       - uses: actions/upload-artifact@v4
+        if: matrix.run == 1
         with: { name: "dist-perry-${{ matrix.target }}", path: dist }
 
   dioxus:
-    name: dioxus-${{ matrix.target }}
+    name: dioxus-${{ matrix.target }}-${{ matrix.run }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
+        target: [linux, android, web]
+        run: [1, 2, 3]
         include:
           - target: linux
             cmd: dx build --release --platform linux --no-default-features --features desktop && strip target/dx/guess/release/linux/app/guess
@@ -299,18 +315,21 @@ jobs:
         env: { CMD: "${{ matrix.cmd }}" }
         run: |
           export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          $MEASURE --framework dioxus --target ${{ matrix.target }} --cwd apps/dioxus --size "${{ matrix.size }}" -- bash -c "$CMD"
+          $MEASURE --run ${{ matrix.run }} --framework dioxus --target ${{ matrix.target }} --cwd apps/dioxus --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
-        with: { name: "result-dioxus-${{ matrix.target }}", path: results }
+        with: { name: "result-dioxus-${{ matrix.target }}-${{ matrix.run }}", path: results }
       - uses: actions/upload-artifact@v4
+        if: matrix.run == 1
         with: { name: "dist-dioxus-${{ matrix.target }}", path: dist }
 
   fyne:
-    name: fyne-${{ matrix.target }}
+    name: fyne-${{ matrix.target }}-${{ matrix.run }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
+        target: [linux, android, web]
+        run: [1, 2, 3]
         include:
           - target: linux
             cmd: go mod tidy && go build -ldflags "-s -w" -o guess .
@@ -334,18 +353,21 @@ jobs:
         env: { CMD: "${{ matrix.cmd }}" }
         run: |
           export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          $MEASURE --framework fyne --target ${{ matrix.target }} --cwd apps/fyne --size "${{ matrix.size }}" -- bash -c "$CMD"
+          $MEASURE --run ${{ matrix.run }} --framework fyne --target ${{ matrix.target }} --cwd apps/fyne --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
-        with: { name: "result-fyne-${{ matrix.target }}", path: results }
+        with: { name: "result-fyne-${{ matrix.target }}-${{ matrix.run }}", path: results }
       - uses: actions/upload-artifact@v4
+        if: matrix.run == 1
         with: { name: "dist-fyne-${{ matrix.target }}", path: dist }
 
   flet:
-    name: flet-${{ matrix.target }}
+    name: flet-${{ matrix.target }}-${{ matrix.run }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
+        target: [linux, android, web]
+        run: [1, 2, 3]
         include:
           - target: linux
             cmd: flet build linux --yes
@@ -373,18 +395,21 @@ jobs:
         run: pip install flet==1.1.4 flet-cli==1.1.4
       - name: Build and measure
         env: { CMD: "${{ matrix.cmd }}" }
-        run: $MEASURE --framework flet --target ${{ matrix.target }} --cwd apps/flet --size "${{ matrix.size }}" -- bash -c "$CMD"
+        run: $MEASURE --run ${{ matrix.run }} --framework flet --target ${{ matrix.target }} --cwd apps/flet --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
-        with: { name: "result-flet-${{ matrix.target }}", path: results }
+        with: { name: "result-flet-${{ matrix.target }}-${{ matrix.run }}", path: results }
       - uses: actions/upload-artifact@v4
+        if: matrix.run == 1
         with: { name: "dist-flet-${{ matrix.target }}", path: dist }
 
   slint:
-    name: slint-${{ matrix.target }}
+    name: slint-${{ matrix.target }}-${{ matrix.run }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
+        target: [linux, android, web]
+        run: [1, 2, 3]
         include:
           - target: linux
             cmd: cargo build --release --features desktop
@@ -428,18 +453,21 @@ jobs:
           cargo install wasm-bindgen-cli --version "$v" --locked
       - name: Build and measure
         env: { CMD: "${{ matrix.cmd }}" }
-        run: $MEASURE --framework slint --target ${{ matrix.target }} --cwd apps/slint --size "${{ matrix.size }}" -- bash -c "$CMD"
+        run: $MEASURE --run ${{ matrix.run }} --framework slint --target ${{ matrix.target }} --cwd apps/slint --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
-        with: { name: "result-slint-${{ matrix.target }}", path: results }
+        with: { name: "result-slint-${{ matrix.target }}-${{ matrix.run }}", path: results }
       - uses: actions/upload-artifact@v4
+        if: matrix.run == 1
         with: { name: "dist-slint-${{ matrix.target }}", path: dist }
 
   avalonia:
-    name: avalonia-${{ matrix.target }}
+    name: avalonia-${{ matrix.target }}-${{ matrix.run }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
+        target: [linux, android, web]
+        run: [1, 2, 3]
         include:
           - target: linux
             cmd: dotnet publish guess.Desktop/guess.Desktop.csproj -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o out
@@ -472,18 +500,21 @@ jobs:
         env: { CMD: "${{ matrix.cmd }}" }
         run: |
           export ANDROID_HOME ANDROID_SDK_ROOT="$ANDROID_HOME"
-          $MEASURE --framework avalonia --target ${{ matrix.target }} --cwd apps/avalonia/proj --size "${{ matrix.size }}" -- bash -c "$CMD"
+          $MEASURE --run ${{ matrix.run }} --framework avalonia --target ${{ matrix.target }} --cwd apps/avalonia/proj --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
-        with: { name: "result-avalonia-${{ matrix.target }}", path: results }
+        with: { name: "result-avalonia-${{ matrix.target }}-${{ matrix.run }}", path: results }
       - uses: actions/upload-artifact@v4
+        if: matrix.run == 1
         with: { name: "dist-avalonia-${{ matrix.target }}", path: dist }
 
   uno:
-    name: uno-${{ matrix.target }}
+    name: uno-${{ matrix.target }}-${{ matrix.run }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
+        target: [linux, android, web]
+        run: [1, 2, 3]
         include:
           - target: linux
             tfm: net10.0-desktop
@@ -523,10 +554,11 @@ jobs:
         env: { CMD: "${{ matrix.cmd }}" }
         run: |
           export ANDROID_HOME ANDROID_SDK_ROOT="$ANDROID_HOME"
-          $MEASURE --framework uno --target ${{ matrix.target }} --cwd apps/uno/proj --size "${{ matrix.size }}" -- bash -c "$CMD"
+          $MEASURE --run ${{ matrix.run }} --framework uno --target ${{ matrix.target }} --cwd apps/uno/proj --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
-        with: { name: "result-uno-${{ matrix.target }}", path: results }
+        with: { name: "result-uno-${{ matrix.target }}-${{ matrix.run }}", path: results }
       - uses: actions/upload-artifact@v4
+        if: matrix.run == 1
         with: { name: "dist-uno-${{ matrix.target }}", path: dist }
 
   report:

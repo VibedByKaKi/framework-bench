@@ -8,6 +8,7 @@ p.add_argument("--target", required=True)
 p.add_argument("--cwd", required=True)
 p.add_argument("--size", required=True, help="output file, dir or glob, relative to --cwd")
 p.add_argument("--out", required=True)
+p.add_argument("--run", type=int, default=1, help="repetition number, one fresh runner per repetition")
 p.add_argument("--native", action="store_true")
 p.add_argument("--retries", type=int, default=4, help="extra attempts after a failed build, for transient network errors")
 p.add_argument("--dist", help="directory to copy the packaged deliverable into")
@@ -54,13 +55,14 @@ res = {
     "framework": a.framework,
     "target": a.target,
     "native": a.native,
+    "run": a.run,
     "build_seconds": round(elapsed, 2),
     "size_bytes": size,
     "size_gzip_bytes": gz,
     "attempts": attempts,
     "output": os.path.relpath(path, a.cwd),
 }
-with open(os.path.join(a.out, f"{a.framework}-{a.target}.json"), "w") as fh:
+with open(os.path.join(a.out, f"{a.framework}-{a.target}-{a.run}.json"), "w") as fh:
     json.dump(res, fh, indent=2)
 print(json.dumps(res, indent=2))
 
