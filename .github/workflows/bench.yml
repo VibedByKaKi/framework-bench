@@ -515,6 +515,8 @@ jobs:
           printf '{"msbuild-sdks":{"Uno.Sdk":"%s"},"sdk":{"version":"10.0.100","rollForward":"latestFeature"}}' "$ver" > apps/uno/proj/global.json
       - name: Install workloads
         run: |
+          # Run inside the project so the pinned SDK 10 gets the workloads, not the default SDK 11.
+          cd apps/uno/proj
           if [ "${{ matrix.target }}" = android ]; then sudo -E env "PATH=$PATH" dotnet workload install android; fi
           if [ "${{ matrix.target }}" = web ]; then sudo -E env "PATH=$PATH" dotnet workload install wasm-tools; fi
       - name: Build and measure
