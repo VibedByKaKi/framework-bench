@@ -6,10 +6,25 @@ jobs:
     steps:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: "10.0.x" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
       - run: |
+          dotnet --version
           dotnet new install Uno.Templates
-          dotnet new unoapp -h
-          dotnet new unoapp -preset blank -o proj
-          find proj -maxdepth 3 -not -path '*/obj/*' | head -60
-          cat proj/guess/*.csproj proj/*.csproj 2>/dev/null | head -80
-          find proj -name '*.csproj' -o -name 'global.json' -o -name 'MainPage.xaml*' | head
+          dotnet new unoapp -preset blank -platforms android desktop wasm -skip -o proj -n guess
+          cd proj; cat global.json; cat guess/guess.csproj; cat guess/MainPage.xaml guess/MainPage.xaml.cs; cat Directory.Build.props | head -30
+          ls guess/Platforms/*
+      - run: |
+          cd proj
+          time dotnet publish guess/guess.csproj -f net10.0-desktop -c Release -r linux-x64 -o out-desktop 2>&1 | tail -15
+          du -sh out-desktop; ls out-desktop | head -20
+      - run: |
+          cd proj
+          sudo -E env "PATH=$PATH" dotnet workload install wasm-tools || true
+          time dotnet publish guess/guess.csproj -f net10.0-browserwasm -c Release -o out-web 2>&1 | tail -15
+          du -sh out-web; find out-web -maxdepth 2 | head -20
+      - run: |
+          cd proj
+          sudo -E env "PATH=$PATH" dotnet workload install android || true
+          time dotnet publish guess/guess.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AcceptAndroidSDKLicenses=true -o out-android 2>&1 | tail -15
+          ls -la out-android
