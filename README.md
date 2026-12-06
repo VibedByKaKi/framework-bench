@@ -42,28 +42,33 @@ iOS, Windows and macOS are not built yet.
 | Build | Build time | Time rank | Output size | Size rank | Time vs native | Size vs native |
 |---|---|---|---|---|---|---|
 | [GTK 4 (C) (native)](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/native-linux.zip) | 2.0 s | 1 | 14.5 KB | 1 | baseline | baseline |
-| [Compose Multiplatform](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/compose-linux.zip) | 75.0 s | 2 | 134.76 MB | 2 | 37.9x | 9311.9x |
+| [Avalonia](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/avalonia-linux.zip) | 17.1 s | 2 | 103.34 MB | 4 | 8.7x | 7140.5x |
+| [Flutter](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flutter-linux.zip) | 22.9 s | 3 | 23.14 MB | 3 | 11.7x | 1599.1x |
+| [Compose Multiplatform](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/compose-linux.zip) | 89.2 s | 4 | 134.76 MB | 5 | 45.5x | 9311.9x |
+| [Dioxus](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/dioxus-linux.zip) | 99.5 s | 5 | 3.40 MB | 2 | 50.8x | 235.3x |
 
-Fastest cross-platform build: **Compose Multiplatform**. Smallest cross-platform output: **Compose Multiplatform**.
+Fastest cross-platform build: **Avalonia**. Smallest cross-platform output: **Dioxus**.
 
 ### Mobile (Android arm64)
 
 | Build | Build time | Time rank | Output size | Size rank | Time vs native | Size vs native |
 |---|---|---|---|---|---|---|
-| [Fyne](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/fyne-android.apk) | 49.5 s | 1 | 29.99 MB | 2 | 0.6x | 1683.4x |
-| [Kotlin (Android Views) (native)](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/native-android.apk) | 86.3 s | 2 | 17.8 KB | 1 | baseline | baseline |
+| [Avalonia](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/avalonia-android.apk) | 76.0 s | 1 | 22.20 MB | 2 | 0.9x | 1245.9x |
+| [Kotlin (Android Views) (native)](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/native-android.apk) | 84.4 s | 2 | 17.8 KB | 1 | baseline | baseline |
 
-Fastest cross-platform build: **Fyne**. Smallest cross-platform output: **Fyne**.
+Fastest cross-platform build: **Avalonia**. Smallest cross-platform output: **Avalonia**.
 
 ### Web
 
 | Build | Build time | Time rank | Output size | Size rank | Time vs native | Size vs native |
 |---|---|---|---|---|---|---|
-| [Tauri 2](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/tauri-web.zip) | 0.0 s | 1 | 1.3 KB (0.7 KB gzip) | 1 | n/a | n/a |
-| [Perry](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/perry-web.zip) | 0.0 s | 2 | 260.7 KB (58.1 KB gzip) | 2 | n/a | n/a |
-| [Fyne](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/fyne-web.zip) | 18.5 s | 3 | 37.55 MB (12.08 MB gzip) | 4 | n/a | n/a |
-| [Flutter](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flutter-web.zip) | 21.1 s | 4 | 41.95 MB (13.91 MB gzip) | 5 | n/a | n/a |
-| [Avalonia](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/avalonia-web.zip) | 62.0 s | 5 | 35.45 MB (21.41 MB gzip) | 3 | n/a | n/a |
+| [HTML + JS (native)](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/native-web.zip) | 0.0 s | 1 | 1.3 KB (0.7 KB gzip) | 1 | baseline | baseline |
+| [Tauri 2](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/tauri-web.zip) | 0.0 s | 2 | 1.3 KB (0.7 KB gzip) | 2 | n/a | 1.0x |
+| [Perry](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/perry-web.zip) | 0.0 s | 3 | 260.7 KB (58.1 KB gzip) | 3 | n/a | 201.5x |
+| [Fyne](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/fyne-web.zip) | 18.5 s | 4 | 37.55 MB (12.08 MB gzip) | 5 | n/a | 29015.6x |
+| [Flutter](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flutter-web.zip) | 24.2 s | 5 | 41.95 MB (13.91 MB gzip) | 7 | n/a | 32416.9x |
+| [Flock](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/flock-web.zip) | 32.9 s | 6 | 41.56 MB (13.80 MB gzip) | 6 | n/a | 32116.9x |
+| [Dioxus](https://github.com/VibedByKaKi/framework-bench/releases/download/latest/dioxus-web.zip) | 47.6 s | 7 | 789.3 KB (274.7 KB gzip) | 4 | n/a | 609.9x |
 
 Fastest cross-platform build: **Tauri 2**. Smallest cross-platform output: **Tauri 2**.
 
@@ -73,12 +78,14 @@ Score is the sum of the build-time rank and the size rank on every target. Lower
 
 | Place | Framework | Targets built | Score |
 |---|---|---|---|
-| 1 | Fyne | 2/3 | 9 |
-| 2 | Compose Multiplatform | 1/3 | 2 |
-| 3 | Tauri 2 | 1/3 | 2 |
-| 4 | Perry | 1/3 | 4 |
-| 5 | Avalonia | 1/3 | 8 |
-| 6 | Flutter | 1/3 | 9 |
+| 1 | Avalonia | 2/3 | 6 |
+| 2 | Dioxus | 2/3 | 14 |
+| 3 | Flutter | 2/3 | 14 |
+| 4 | Tauri 2 | 1/3 | 2 |
+| 5 | Perry | 1/3 | 4 |
+| 6 | Compose Multiplatform | 1/3 | 7 |
+| 7 | Fyne | 1/3 | 7 |
+| 8 | Flock | 1/3 | 10 |
 
 ### Desktop against mobile build time
 
