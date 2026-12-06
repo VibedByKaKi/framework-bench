@@ -498,8 +498,8 @@ jobs:
             git fetch -q origin main
             git reset -q --hard origin/main
             python3 scripts/report.py results README.md
-            if git diff --quiet README.md; then break; fi
-            git add README.md
+            git add README.md docs/build-time.svg
+            if git diff --cached --quiet; then break; fi
             git commit -qm "Update benchmark results [skip ci]"
             git push origin HEAD:main && break
           done
