@@ -33,9 +33,9 @@ def rank(items, key):
 
 def chart_svg(points):
     """Scatter plot of desktop build time (x) against Android build time (y)."""
-    W, H, L, R, T, B = 760, 520, 70, 30, 30, 60
-    xmax = max(p[1] for p in points) * 1.1
-    ymax = max(p[2] for p in points) * 1.1
+    P = 560
+    W, H, L, R, T, B = P + 130, P + 90, 70, 60, 30, 60
+    xmax = ymax = max(max(p[1], p[2]) for p in points) * 1.1
     def step(m):
         for s in (5, 10, 20, 25, 50, 100, 200, 250, 500):
             if m / s <= 8: return s
