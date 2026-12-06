@@ -1,0 +1,15 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  uno:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - run: |
+          dotnet new install Uno.Templates
+          dotnet new unoapp -h
+          dotnet new unoapp -preset blank -o proj
+          find proj -maxdepth 3 -not -path '*/obj/*' | head -60
+          cat proj/guess/*.csproj proj/*.csproj 2>/dev/null | head -80
+          find proj -name '*.csproj' -o -name 'global.json' -o -name 'MainPage.xaml*' | head
