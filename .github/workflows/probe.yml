@@ -12,12 +12,8 @@ jobs:
           dotnet --version
           dotnet new install Uno.Templates
           dotnet new unoapp -preset blank -platforms android desktop wasm -skip -o proj -n guess
-          python3 - <<'PY'
-          import json
-          g=json.load(open('proj/global.json'))
-          g['sdk'].update(version='10.0.100', rollForward='latestFeature')
-          json.dump(g,open('proj/global.json','w'),indent=2)
-          PY
+          ver=$(grep -oP '"Uno.Sdk":\s*"\K[^"]+' proj/global.json)
+          printf '{"msbuild-sdks":{"Uno.Sdk":"%s"},"sdk":{"version":"10.0.100","rollForward":"latestFeature"}}' "$ver" > proj/global.json
           cd proj; dotnet --version
           cat global.json
       - run: |
