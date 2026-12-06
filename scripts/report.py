@@ -31,27 +31,31 @@ def rank(items, key):
     return {id(r): i + 1 for i, r in enumerate(order)}
 
 
-def chart_svg(points):
-    """Scatter plot of desktop build time (x) against Android build time (y)."""
+def chart_svg(points, xlabel, ylabel):
+    """Log-log scatter plot. Both axes share one range, so a decade is the same length on each."""
+    import math
     P = 560
     W, H, L, R, T, B = P + 130, P + 90, 70, 60, 30, 60
-    
-    import math
-    lo, hi = 1, 10 ** math.ceil(math.log10(max(max(p[1], p[2]) for p in points)))
+    vals = [v for p in points for v in p[1:3]]
+    lo = 10 ** math.floor(math.log10(min(vals)))
+    hi = 10 ** math.ceil(math.log10(max(vals)))
     f = lambda v: (math.log10(max(v, lo)) - math.log10(lo)) / (math.log10(hi) - math.log10(lo))
     X = lambda v: L + f(v) * (W - L - R)
     Y = lambda v: H - B - f(v) * (H - B - T)
     g = []
-    for v in [10 ** k * m for k in range(0, int(math.log10(hi)) + 1) for m in (1, 2, 5)]:
-        if v > hi: continue
-        mj = str(v)[0] == "1"
-        g.append(f'<line class="grid" x1="{X(v):.1f}" y1="{T}" x2="{X(v):.1f}" y2="{H - B}"/><text x="{X(v):.1f}" y="{H - B + 18}" text-anchor="middle">{v}</text>')
-        g.append(f'<line class="grid" x1="{L}" y1="{Y(v):.1f}" x2="{W - R}" y2="{Y(v):.1f}"/><text x="{L - 8}" y="{Y(v) + 4:.1f}" text-anchor="end">{v}</text>')
-    g.append(f'<text x="{(L + W - R) / 2}" y="{H - 14}" text-anchor="middle" class="axis">Desktop (Linux) build time, seconds (log scale)</text>')
-    g.append(f'<text transform="translate(16 {(T + H - B) / 2}) rotate(-90)" text-anchor="middle" class="axis">Mobile (Android arm64) build time, seconds (log scale)</text>')
+    k = round(math.log10(lo))
+    while 10 ** k <= hi:
+        for m in (1, 2, 5):
+            v = 10 ** k * m
+            if v > hi: continue
+            g.append(f'<line class="grid" x1="{X(v):.1f}" y1="{T}" x2="{X(v):.1f}" y2="{H - B}"/><text x="{X(v):.1f}" y="{H - B + 18}" text-anchor="middle">{v:g}</text>')
+            g.append(f'<line class="grid" x1="{L}" y1="{Y(v):.1f}" x2="{W - R}" y2="{Y(v):.1f}"/><text x="{L - 8}" y="{Y(v) + 4:.1f}" text-anchor="end">{v:g}</text>')
+        k += 1
+    g.append(f'<text x="{(L + W - R) / 2}" y="{H - 14}" text-anchor="middle" class="axis">{xlabel} (log scale)</text>')
+    g.append(f'<text transform="translate(16 {(T + H - B) / 2}) rotate(-90)" text-anchor="middle" class="axis">{ylabel} (log scale)</text>')
     for label, x, y, native in sorted(points, key=lambda p: p[1]):
-        cls = "native" if native else "fw"
-        g.append(f'<circle class="{cls}" fill="{'#cf222e' if native else '#0969da'}" cx="{X(x):.1f}" cy="{Y(y):.1f}" r="5"/>')
+        colour = "#cf222e" if native else "#0969da"
+        g.append(f'<circle class="{"native" if native else "fw"}" fill="{colour}" cx="{X(x):.1f}" cy="{Y(y):.1f}" r="5"/>')
         g.append(f'<text x="{X(x) + 8:.1f}" y="{Y(y) + 4:.1f}">{label}</text>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="sans-serif" font-size="12">'
             '<style>text{fill:#24292f}.axis{font-size:13px}.grid{stroke:#d0d7de;stroke-width:1}.fw{fill:#0969da}.native{fill:#cf222e}'
@@ -98,17 +102,24 @@ if scores:
         out.append(f"| {i} | {LABEL[k]} | {v['targets']}/{len(TARGETS)} | {v['points']} |")
     out.append("")
 
-pts = []
-for fw in sorted({r["framework"] for r in rows}):
+def pair(fw):
     d = next((r for r in rows if r["framework"] == fw and r["target"] == "linux"), None)
     a = next((r for r in rows if r["framework"] == fw and r["target"] == "android"), None)
-    if d and a: pts.append(("Native baseline" if d["native"] else d["label"], d["build_seconds"], a["build_seconds"], d["native"]))
-if pts:
-    docs = os.path.join(os.path.dirname(os.path.abspath(readme)), "docs")
+    return (d, a) if d and a else None
+
+docs = os.path.join(os.path.dirname(os.path.abspath(readme)), "docs")
+pairs = [pr for pr in map(pair, sorted({r["framework"] for r in rows})) if pr]
+if pairs:
     os.makedirs(docs, exist_ok=True)
-    open(os.path.join(docs, "build-time.svg"), "w").write(chart_svg(pts))
+    name = lambda d: "Native baseline" if d["native"] else d["label"]
+    time_pts = [(name(d), d["build_seconds"], a["build_seconds"], d["native"]) for d, a in pairs]
+    open(os.path.join(docs, "build-time.svg"), "w").write(chart_svg(time_pts, "Desktop (Linux) build time, seconds", "Mobile (Android arm64) build time, seconds"))
     out.append("### Desktop against mobile build time\n")
     out.append("![Scatter plot of desktop build time against Android build time. Blue dots are cross-platform frameworks, the red dot is the native baseline. Closer to the origin is faster.](docs/build-time.svg)\n")
+    size_pts = [(name(d), (d["size_bytes"] + a["size_bytes"]) / 1e6, d["build_seconds"] + a["build_seconds"], d["native"]) for d, a in pairs]
+    open(os.path.join(docs, "size-time.svg"), "w").write(chart_svg(size_pts, "Desktop + Android output size, MB", "Desktop + Android build time, seconds"))
+    out.append("### Output size against build time\n")
+    out.append("![Scatter plot of combined desktop and Android output size against combined build time. Blue dots are cross-platform frameworks, the red dot is the native baseline. Closer to the origin is smaller and faster.](docs/size-time.svg)\n")
 
 if any(r.get("attempts", 1) > 1 for r in rows):
     out.append("† The build failed on a network error and passed on a retry. The time is for the passing attempt, which may reuse files the failed one downloaded.\n")
