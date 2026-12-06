@@ -1,0 +1,12 @@
+<Page x:Class="guess.MainPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+  <StackPanel Margin="16" Spacing="8">
+    <TextBlock x:Name="Message" TextWrapping="Wrap" />
+    <TextBox x:Name="Entry" PlaceholderText="Your guess" />
+    <Button x:Name="GuessButton" Content="Guess" />
+    <TextBlock x:Name="Count" Text="Attempts: 0" />
+    <Button x:Name="NewGameButton" Content="New game" />
+  </StackPanel>
+</Page>

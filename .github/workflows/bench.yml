@@ -478,8 +478,57 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "dist-avalonia-${{ matrix.target }}", path: dist }
 
+  uno:
+    name: uno-${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux
+            tfm: net10.0-desktop
+            cmd: dotnet publish guess/guess.csproj -p:TargetFrameworks=net10.0-desktop -f net10.0-desktop -c Release -r linux-x64 --self-contained -o out
+            size: out
+          - target: android
+            tfm: net10.0-android
+            cmd: dotnet publish guess/guess.csproj -p:TargetFrameworks=net10.0-android -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AcceptAndroidSDKLicenses=true -o out
+            size: "out/*-Signed.apk"
+          - target: web
+            tfm: net10.0-browserwasm
+            cmd: dotnet publish guess/guess.csproj -p:TargetFrameworks=net10.0-browserwasm -f net10.0-browserwasm -c Release -o out
+            size: out
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: matrix.target == 'android'
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - name: Scaffold the Uno solution
+        run: |
+          dotnet new install Uno.Templates
+          dotnet new unoapp -preset blank -platforms android desktop wasm -skip -o apps/uno/proj -n guess
+          cp apps/uno/overlay/MainPage.xaml apps/uno/overlay/MainPage.xaml.cs apps/uno/proj/guess/
+          sed -i 's#<ApplicationId>[^<]*</ApplicationId>#<ApplicationId>dev.kaki.uno.guess</ApplicationId>#' apps/uno/proj/guess/guess.csproj
+          # The runner's default SDK is .NET 11, which the Uno template does not target. Pin 10.
+          ver=$(grep -oP '"Uno.Sdk":\s*"\K[^"]+' apps/uno/proj/global.json)
+          printf '{"msbuild-sdks":{"Uno.Sdk":"%s"},"sdk":{"version":"10.0.100","rollForward":"latestFeature"}}' "$ver" > apps/uno/proj/global.json
+      - name: Install workloads
+        run: |
+          if [ "${{ matrix.target }}" = android ]; then sudo -E env "PATH=$PATH" dotnet workload install android; fi
+          if [ "${{ matrix.target }}" = web ]; then sudo -E env "PATH=$PATH" dotnet workload install wasm-tools; fi
+      - name: Build and measure
+        env: { CMD: "${{ matrix.cmd }}" }
+        run: |
+          export ANDROID_HOME ANDROID_SDK_ROOT="$ANDROID_HOME"
+          $MEASURE --framework uno --target ${{ matrix.target }} --cwd apps/uno/proj --size "${{ matrix.size }}" -- bash -c "$CMD"
+      - uses: actions/upload-artifact@v4
+        with: { name: "result-uno-${{ matrix.target }}", path: results }
+      - uses: actions/upload-artifact@v4
+        with: { name: "dist-uno-${{ matrix.target }}", path: dist }
+
   report:
-    needs: [flutter, tauri, compose, native, perry, dioxus, fyne, flet, slint, avalonia]
+    needs: [flutter, tauri, compose, native, perry, dioxus, fyne, flet, slint, avalonia, uno]
     if: always()
     runs-on: ubuntu-24.04
     steps:
