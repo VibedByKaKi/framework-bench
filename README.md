@@ -6,16 +6,16 @@ Builds the same GUI app, a "guess the random number" game, with each cross-platf
 
 | Build | Desktop (Linux) | Android (arm64) | Web |
 |---|---|---|---|
-| Flutter | `flutter build linux` | `flutter build apk` | `flutter build web` |
-| Flock (community Flutter fork) | same commands, Flock SDK | same | same |
-| Tauri 2 | `tauri build --no-bundle` | `tauri android build` | copy of the web frontend (Tauri has no web target) |
-| Compose Multiplatform | `createDistributable` | `assembleRelease` | Kotlin/Wasm distribution |
-| Perry (TypeScript to native) | `perry --target linux` | `perry --target android` plus Perry's Gradle template | `perry --target web` |
-| Dioxus | `dx build --platform linux` | `dx bundle --platform android` | `dx build --platform web` |
-| Fyne | `go build` | `fyne package -os android/arm64` | `fyne package -os wasm` |
-| Flet | `flet build linux` | `flet build apk` | `flet build web` |
-| Slint | `cargo build` | `cargo apk build` | `cargo build` for wasm32 plus `wasm-bindgen` |
-| Avalonia | `dotnet publish` (self-contained) | `dotnet publish` (android) | `dotnet publish` (browser) |
+| [Flutter](https://github.com/flutter/flutter) | `flutter build linux` | `flutter build apk` | `flutter build web` |
+| [Flock](https://github.com/join-the-flock/flock) (community Flutter fork) | same commands, Flock SDK | same | same |
+| [Tauri 2](https://github.com/tauri-apps/tauri) | `tauri build --no-bundle` | `tauri android build` | copy of the web frontend (Tauri has no web target) |
+| [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) | `createDistributable` | `assembleRelease` | Kotlin/Wasm distribution |
+| [Perry](https://github.com/PerryTS/perry) (TypeScript to native) | `perry --target linux` | `perry --target android` plus Perry's Gradle template | `perry --target web` |
+| [Dioxus](https://github.com/DioxusLabs/dioxus) | `dx build --platform linux` | `dx bundle --platform android` | `dx build --platform web` |
+| [Fyne](https://github.com/fyne-io/fyne) | `go build` | `fyne package -os android/arm64` | `fyne package -os wasm` |
+| [Flet](https://github.com/flet-dev/flet) | `flet build linux` | `flet build apk` | `flet build web` |
+| [Slint](https://github.com/slint-ui/slint) | `cargo build` | `cargo apk build` | `cargo build` for wasm32 plus `wasm-bindgen` |
+| [Avalonia](https://github.com/AvaloniaUI/Avalonia) | `dotnet publish` (self-contained) | `dotnet publish` (android) | `dotnet publish` (browser) |
 | Native baseline | GTK 4 in C | Kotlin with Android Views | HTML and JS, no build step |
 
 Left out: Lynx has no desktop target and Valdi has no Linux or web target, so neither covers all three platforms from one codebase.
