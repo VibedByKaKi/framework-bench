@@ -12,19 +12,25 @@ jobs:
           dotnet --version
           dotnet new install Uno.Templates
           dotnet new unoapp -preset blank -platforms android desktop wasm -skip -o proj -n guess
-          cd proj; cat global.json; cat guess/guess.csproj; cat guess/MainPage.xaml guess/MainPage.xaml.cs; cat Directory.Build.props | head -30
-          ls guess/Platforms/*
+          python3 - <<'PY'
+          import json
+          g=json.load(open('proj/global.json'))
+          g['sdk'].update(version='10.0.100', rollForward='latestFeature')
+          json.dump(g,open('proj/global.json','w'),indent=2)
+          PY
+          cd proj; dotnet --version
+          cat global.json
       - run: |
           cd proj
-          time dotnet publish guess/guess.csproj -f net10.0-desktop -c Release -r linux-x64 -o out-desktop 2>&1 | tail -15
+          time dotnet publish guess/guess.csproj -p:TargetFrameworks=net10.0-desktop -f net10.0-desktop -c Release -r linux-x64 -o out-desktop 2>&1 | tail -15
           du -sh out-desktop; ls out-desktop | head -20
       - run: |
           cd proj
           sudo -E env "PATH=$PATH" dotnet workload install wasm-tools || true
-          time dotnet publish guess/guess.csproj -f net10.0-browserwasm -c Release -o out-web 2>&1 | tail -15
+          time dotnet publish guess/guess.csproj -p:TargetFrameworks=net10.0-browserwasm -f net10.0-browserwasm -c Release -o out-web 2>&1 | tail -15
           du -sh out-web; find out-web -maxdepth 2 | head -20
       - run: |
           cd proj
           sudo -E env "PATH=$PATH" dotnet workload install android || true
-          time dotnet publish guess/guess.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AcceptAndroidSDKLicenses=true -o out-android 2>&1 | tail -15
+          time dotnet publish guess/guess.csproj -p:TargetFrameworks=net10.0-android -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AcceptAndroidSDKLicenses=true -o out-android 2>&1 | tail -15
           ls -la out-android
