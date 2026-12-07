@@ -1,0 +1,10 @@
+name: AppImage tools
+description: Install what scripts/appimage.py needs. Runs before the timed build, so it does not count toward build time.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y squashfs-tools libx11-6 libxext6 libxfixes3 libxi6 libxrandr2 libxcursor1 libxrender1 libxinerama1 \
+          libxkbcommon0 libxkbcommon-x11-0 libxcb1 libice6 libsm6 libwayland-client0 libwayland-cursor0 libwayland-egl1

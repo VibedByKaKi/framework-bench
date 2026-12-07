@@ -1,0 +1,22 @@
+name: Run the AppImage in a clean container
+description: Start the AppImage on a virtual display from a container with none of its libraries, and fail if it crashes or opens no window.
+inputs:
+  file:
+    description: Path of the AppImage
+    required: true
+  name:
+    description: Name for the screenshot artifact
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        sudo apt-get install -y xvfb x11-utils imagemagick
+        scripts/verify_appimage.sh "${{ inputs.file }}" 20 "$RUNNER_TEMP/shot.png"
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: screenshot-${{ inputs.name }}
+        path: ${{ runner.temp }}/shot.png
+        if-no-files-found: ignore

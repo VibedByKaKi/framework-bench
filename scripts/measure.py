@@ -69,8 +69,8 @@ print(json.dumps(res, indent=2))
 if a.dist:
     os.makedirs(a.dist, exist_ok=True)
     name = f"{a.framework}-{a.target}"
-    if path.endswith(".apk"):
-        shutil.copy(path, os.path.join(a.dist, name + ".apk"))
+    if path.endswith((".apk", ".AppImage")):
+        shutil.copy(path, os.path.join(a.dist, name + os.path.splitext(path)[1]))
     else:
         base = path if os.path.isdir(path) else os.path.dirname(path)
         only = None if os.path.isdir(path) else os.path.basename(path)

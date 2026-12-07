@@ -13,7 +13,7 @@ NATIVE = {"linux": "GTK 4 (C)", "android": "Kotlin (Android Views)", "web": "HTM
 REPO = os.environ.get("GITHUB_REPOSITORY", "VibedByKaKi/framework-bench")
 
 def asset(r):
-    ext = "apk" if r["target"] == "android" else "zip"
+    ext = {"android": "apk", "linux": "AppImage"}.get(r["target"], "zip")
     return f"https://github.com/{REPO}/releases/download/latest/{r['framework']}-{r['target']}.{ext}"
 
 runs = defaultdict(list)
@@ -169,4 +169,4 @@ text = open(readme).read()
 a, b = text.index(START), text.index(END)
 open(readme, "w").write(text[: a + len(START)] + "\n\n" + body + "\n" + text[b:])
 if notes_out:
-    open(notes_out, "w").write("Built by CI from the commit this release points to. Android APKs are re-signed with a throwaway debug key so they install. Desktop and web builds are zip files.\n\n" + body + "\n")
+    open(notes_out, "w").write("Built by CI from the commit this release points to. Android APKs are re-signed with a throwaway debug key so they install. Desktop builds are AppImages, which need chmod +x after download, and web builds are zip files.\n\n" + body + "\n")
