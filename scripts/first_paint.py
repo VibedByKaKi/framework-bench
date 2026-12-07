@@ -14,6 +14,7 @@ import argparse, json, statistics, subprocess, sys, tempfile, time, os
 FPS = 60
 W, H = 36, 64
 STATUS_BAR_ROWS = 6
+NAV_BAR_ROWS = 5
 PIXEL_DELTA = 24
 LAUNCH_THRESHOLD = 0.02
 SETTLED_THRESHOLD = 0.015
@@ -44,9 +45,9 @@ def frames(mp4):
 
 
 def diff(x, y):
-    start = STATUS_BAR_ROWS * W
-    changed = sum(1 for i in range(start, W * H) if abs(x[i] - y[i]) > PIXEL_DELTA)
-    return changed / (W * H - start)
+    start, end = STATUS_BAR_ROWS * W, (H - NAV_BAR_ROWS) * W
+    changed = sum(1 for i in range(start, end) if abs(x[i] - y[i]) > PIXEL_DELTA)
+    return changed / (end - start)
 
 
 def first_paint_ms(mp4):
@@ -57,7 +58,7 @@ def first_paint_ms(mp4):
     if launch is None:
         return None, "screen never changed"
     final = fs[-1]
-    body = final[STATUS_BAR_ROWS * W:]
+    body = final[STATUS_BAR_ROWS * W:(H - NAV_BAR_ROWS) * W]
     if max(body) - min(body) < BLANK_RANGE:
         return None, "the final screen is blank, so the app crashed or drew nothing"
     settled = len(fs) - 1
