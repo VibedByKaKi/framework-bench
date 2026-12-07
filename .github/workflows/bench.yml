@@ -442,7 +442,9 @@ jobs:
           echo "CARGO_APK_RELEASE_KEYSTORE=$RUNNER_TEMP/slint.jks" >> "$GITHUB_ENV"
           echo "CARGO_APK_RELEASE_KEYSTORE_PASSWORD=android" >> "$GITHUB_ENV"
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
-          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          # Skia's prebuilt library needs the newest libc++. The runner's default NDK_ROOT is older and
+          # makes the app crash on launch with a missing libc++ symbol, so point every variable at one NDK.
+          for v in ANDROID_NDK_HOME ANDROID_NDK_ROOT ANDROID_NDK; do echo "$v=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"; done
       - name: Install wasm-bindgen
         id: wb
         if: matrix.target == 'web'
@@ -454,6 +456,13 @@ jobs:
       - name: Build and measure
         env: { CMD: "${{ matrix.cmd }}" }
         run: $MEASURE --run ${{ matrix.run }} --framework slint --target ${{ matrix.target }} --cwd apps/slint --size "${{ matrix.size }}" -- bash -c "$CMD"
+      - name: Check for unresolved libc++ symbols
+        if: matrix.target == 'android'
+        working-directory: apps/slint
+        run: |
+          if nm -D --undefined-only target/aarch64-linux-android/release/libguess.so | grep _ZNSt6__ndk1; then
+            echo "libguess.so needs libc++ symbols it does not contain; the app would crash on launch"; exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with: { name: "result-slint-${{ matrix.target }}-${{ matrix.run }}", path: results }
       - uses: actions/upload-artifact@v4
@@ -573,6 +582,8 @@ jobs:
         with: { pattern: "dist-*", merge-multiple: true, path: dist }
       - name: Rank results and update README
         run: |
+          # A cancelled or failed run can upload nothing. Keep the last published results then.
+          if ! ls results/*.json >/dev/null 2>&1; then echo "no results, leaving the README and release alone"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 scripts/report.py results README.md "$RUNNER_TEMP/notes.md"
@@ -598,5 +609,6 @@ jobs:
       - name: Publish prerelease
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
+          if ! ls results/*.json >/dev/null 2>&1 || [ ! -f "$RUNNER_TEMP/notes.md" ]; then echo "no results, keeping the current release"; exit 0; fi
           gh release delete latest --cleanup-tag --yes || true
           gh release create latest --prerelease --title "Latest build" --notes-file "$RUNNER_TEMP/notes.md" --target "$GITHUB_SHA" dist/*
