@@ -6,8 +6,9 @@ the launch is the first frame that differs from the home screen, and the first p
 first frame after which the screen keeps matching the final UI. This works for every toolkit,
 including the ones whose window Android does not report a "Displayed" time for.
 
-Usage: first_paint.py --agent-device PATH --out results.json pkg [pkg ...]
-Needs ffmpeg on the PATH and an app session driven by the agent-device CLI.
+Usage: first_paint.py --agent-device PATH --serial emulator-5554 --out results.json pkg [pkg ...]
+Needs ffmpeg and adb on the PATH and the agent-device CLI. A run counts as a failure when the app crashed
+or its final screen is blank.
 """
 import argparse, json, statistics, subprocess, sys, tempfile, time, os
 
@@ -22,6 +23,7 @@ BLANK_RANGE = 40
 
 p = argparse.ArgumentParser()
 p.add_argument("--agent-device", required=True)
+p.add_argument("--serial", required=True, help="adb serial of the device, used to read crash logs")
 p.add_argument("--runs", type=int, default=5)
 p.add_argument("--wait", type=float, default=8.0, help="seconds to keep recording after the launch")
 p.add_argument("--out")
@@ -34,6 +36,16 @@ def device(*args, check=True):
     if check and r.returncode != 0:
         sys.exit(f"agent-device {' '.join(args)} failed:\n{r.stdout}{r.stderr}")
     return r
+
+
+def adb(*args):
+    return subprocess.run(["adb", "-s", a.serial, *args], capture_output=True, text=True).stdout
+
+
+def crashed(pkg):
+    log = adb("logcat", "-d", "-b", "crash", "-b", "main", "-v", "brief")
+    return any(pkg in line and ("FATAL EXCEPTION" in line or "Fatal signal" in line or "Process: " in line) for line in log.splitlines()) \
+        or f"Process: {pkg}" in log or f"Cmdline: {pkg}" in log
 
 
 def frames(mp4):
@@ -76,6 +88,7 @@ for pkg in a.packages:
     for run in range(a.runs):
         device("close", pkg, check=False)
         time.sleep(2)
+        adb("logcat", "-c")
         mp4 = os.path.join(tmp, f"{pkg}-{run}.mp4")
         device("record", "start", mp4, "--scope", "device", "--hide-touches", "--quality", "high")
         time.sleep(1)
@@ -83,6 +96,8 @@ for pkg in a.packages:
         time.sleep(a.wait)
         device("record", "stop")
         ms, note = first_paint_ms(mp4)
+        if crashed(pkg):
+            ms, note = None, "the app crashed"
         if ms is None:
             notes.append(note)
         else:
