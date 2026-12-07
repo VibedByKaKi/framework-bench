@@ -17,6 +17,7 @@ STATUS_BAR_ROWS = 6
 PIXEL_DELTA = 24
 LAUNCH_THRESHOLD = 0.02
 SETTLED_THRESHOLD = 0.015
+BLANK_RANGE = 40
 
 p = argparse.ArgumentParser()
 p.add_argument("--agent-device", required=True)
@@ -56,6 +57,9 @@ def first_paint_ms(mp4):
     if launch is None:
         return None, "screen never changed"
     final = fs[-1]
+    body = final[STATUS_BAR_ROWS * W:]
+    if max(body) - min(body) < BLANK_RANGE:
+        return None, "the final screen is blank, so the app crashed or drew nothing"
     settled = len(fs) - 1
     while settled > launch and diff(fs[settled - 1], final) < SETTLED_THRESHOLD:
         settled -= 1

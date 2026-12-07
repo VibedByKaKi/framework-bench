@@ -253,7 +253,8 @@ jobs:
           rm -f apps/perry/_android/gradlew apps/perry/_android/gradlew.bat
       - name: Install Perry
         run: |
-          npm install -g @perryts/perry
+          # Pinned: the Android target libraries and the Linux link workaround below are only known to work with this release.
+          npm install -g @perryts/perry@0.5.1665
           perry doctor || true
           if [ "${{ matrix.target }}" = android ]; then perry target add android || true; fi
           perry target add --ui || true
@@ -270,6 +271,12 @@ jobs:
               zstd -d -q -f "$HOME"/.perry/ext/*/x86_64-unknown-linux-gnu/lib/libperry_ext_$lib.a.zst -o "$RUNNER_TEMP/ext/libperry_ext_$lib.a"
             done
             export PERRY_EXTRA_LINK_ARGS="$RUNNER_TEMP/ext/libperry_ext_http.a $RUNNER_TEMP/ext/libperry_ext_net.a"
+          fi
+          # Perry publishes no Android archive for the perry-ext-http symbols its stdlib references, so the
+          # library fails to load on a device. The app never calls them. Define them as empty functions.
+          if [ "${{ matrix.target }}" = android ]; then
+            "$ANDROID_NDK_LATEST_HOME"/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang -c -fPIC -O1 apps/perry/android_stubs.c -o "$RUNNER_TEMP/android_stubs.o"
+            export PERRY_EXTRA_LINK_ARGS="$RUNNER_TEMP/android_stubs.o"
           fi
           $MEASURE --run ${{ matrix.run }} --framework perry --target ${{ matrix.target }} --cwd apps/perry --size "${{ matrix.size }}" -- bash -c "$CMD"
       - uses: actions/upload-artifact@v4
@@ -376,7 +383,7 @@ jobs:
             cmd: flet build linux --yes
             size: build/linux
           - target: android
-            cmd: flet build apk --yes --arch arm64-v8a --android-legacy-packaging
+            cmd: flet build apk --yes --arch arm64-v8a
             size: "build/apk/*.apk"
           - target: web
             cmd: flet build web --yes
