@@ -6,7 +6,14 @@
 set -uo pipefail
 file=$(readlink -f "$1"); secs=${2:-15}; shot=${3:-}
 image=${APPIMAGE_CHECK_IMAGE:-appimage-check}
-[ -n "${APPIMAGE_CHECK_IMAGE:-}" ] || docker build -q -t "$image" "$(dirname "$0")/appimage-check" >/dev/null || exit 1
+if [ -z "${APPIMAGE_CHECK_IMAGE:-}" ]; then
+  # Docker Hub answers 502 now and then, so try a few times before giving up.
+  for attempt in 1 2 3 4; do
+    docker build -q -t "$image" "$(dirname "$0")/appimage-check" >/dev/null && break
+    [ "$attempt" = 4 ] && exit 1
+    sleep 20
+  done
+fi
 display=:$((100 + RANDOM % 100))
 Xvfb "$display" -screen 0 1280x800x24 -ac -nolisten tcp 2>/dev/null &
 xvfb=$!
